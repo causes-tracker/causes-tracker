@@ -1,11 +1,13 @@
 
 # `probes` is a separate cell so `buck2 build //...` (the root cell) never
 # includes its deliberately-failing targets.
+# `crates` is one so that a third-party crate is built only as a dependency.
 [cells]
   root = .
   prelude = prelude
   toolchains = toolchains
   probes = probes
+  crates = third_party/crates
   none = none
 
 [cell_aliases]
@@ -36,7 +38,8 @@
   target_platform_detector_spec = target:root//...->root//platforms:default \
     target:prelude//...->root//platforms:default \
     target:toolchains//...->root//platforms:default \
-    target:probes//...->root//platforms:default
+    target:probes//...->root//platforms:default \
+    target:crates//...->root//platforms:default
 
 [build]
   # :image_build is reached only by targets that request it explicitly via

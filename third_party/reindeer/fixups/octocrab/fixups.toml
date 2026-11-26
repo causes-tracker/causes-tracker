@@ -1,0 +1,3 @@
+# The script reads the crate's manifest through `cargo metadata`.
+[buildscript.run.env]
+CARGO = "$(location toolchains//rust:rust_tools)/bin/cargo"

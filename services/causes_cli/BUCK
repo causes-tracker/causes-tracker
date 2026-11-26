@@ -1,0 +1,5 @@
+export_file(
+    name = "Cargo.toml",
+    mode = "reference",
+    visibility = ["//third_party/reindeer:"],
+)

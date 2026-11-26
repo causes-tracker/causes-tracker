@@ -1,4 +1,4 @@
-load("//tools:defs.bzl", "cached_check", "downloaded_tool", "shellcheck_package")
+load("//tools:defs.bzl", "downloaded_tool")
 
 downloaded_tool(
     name = "reindeer",
@@ -7,15 +7,5 @@ downloaded_tool(
     sha256 = "5e0378f74bdb1acc33df4fa804ddd19cd6df85297f6b4627cf4bcb0709395f45",
     size_bytes = 14752495,
     url = "https://github.com/facebookincubator/reindeer/releases/download/v2026.12.14.00/reindeer-x86_64-unknown-linux-musl.zst",
+    visibility = ["//third_party/reindeer:"],
 )
-
-cached_check(
-    name = "reindeer_test",
-    exe = "//tools:bash",
-    srcs = [
-        "reindeer_test.sh",
-        ":reindeer",
-    ],
-)
-
-shellcheck_package()

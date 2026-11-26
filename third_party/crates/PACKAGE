@@ -1,0 +1,11 @@
+load("@prelude//rust:cargo_package.bzl", "set_reindeer_platforms")
+
+# The reindeer platform of the configured target.
+# The prelude builds each build script once for every platform this names.
+set_reindeer_platforms(select({
+    "DEFAULT": None,
+    "prelude//os:linux": select({
+        "DEFAULT": None,
+        "prelude//cpu:x86_64": "linux-x86_64",
+    }),
+}))

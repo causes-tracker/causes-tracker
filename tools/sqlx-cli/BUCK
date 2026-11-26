@@ -1,0 +1,9 @@
+load("//tools:defs.bzl", "shellcheck_package")
+
+export_file(
+    name = "Cargo.toml",
+    mode = "reference",
+    visibility = ["//third_party/reindeer:"],
+)
+
+shellcheck_package()

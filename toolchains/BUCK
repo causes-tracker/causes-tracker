@@ -10,7 +10,10 @@ clang_cxx_toolchain(
     resource_dir = "usr/lib/clang/17",
     sysroot = "@root//third_party/clang:tree",
     target = "x86_64-unknown-linux-musl",
-    visibility = ["//rust/check:"],
+    visibility = [
+        "//rust/check:",
+        "crates//:",
+    ],
 )
 
 # The prelude's build script rule reads the toolchain through tools in its
@@ -24,6 +27,7 @@ musl_rust_toolchain(
     visibility = [
         "//rust/check:",
         "@prelude//rust/tools:",
+        "crates//:",
     ],
 )
 

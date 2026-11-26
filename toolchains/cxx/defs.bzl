@@ -32,6 +32,10 @@ def _clang_cxx_toolchain_impl(ctx: AnalysisContext) -> list[Provider]:
         "--target=" + ctx.attrs.target,
         cmd_args(sysroot, format = "--sysroot={}"),
         cmd_args(sysroot, format = "-resource-dir={}/" + ctx.attrs.resource_dir),
+        # A compile of more than one job, as of an assembly file, runs each as
+        # a child clang. clang would start the file it was loaded from, which
+        # is the musl loader; this makes it start argv[0], the shim.
+        "-no-canonical-prefixes",
     ]
     linker_type = LinkerType("gnu")
     return [DefaultInfo()] + cxx_toolchain_infos(

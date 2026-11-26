@@ -1,0 +1,3 @@
+# The script only republishes aws-lc-sys's DEP_ variables to dependent build
+# scripts, and fails without them; buck2 passes none and nothing reads them.
+buildscript.run = false

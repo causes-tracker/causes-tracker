@@ -1,16 +1,25 @@
 load("@root//tools:defs.bzl", "cached_check", "shellcheck_package")
 
-# The toolchains' proof: a library compiled by rustc, linked into a binary
-# through zig c++, run on the worker.
+# The toolchains' proof: a binary linking a library, with a proc macro expanding
+# in its source, run on the worker.
 rust_library(
     name = "greet",
     srcs = ["greet.rs"],
 )
 
+rust_library(
+    name = "answer",
+    srcs = ["answer.rs"],
+    proc_macro = True,
+)
+
 rust_binary(
     name = "hello",
     srcs = ["hello.rs"],
-    deps = [":greet"],
+    deps = [
+        ":answer",
+        ":greet",
+    ],
 )
 
 cached_check(

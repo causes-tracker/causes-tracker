@@ -1,5 +1,5 @@
-//! Prints the greeting.
+//! Prints the greeting and the proc macro's expansion.
 
 fn main() {
-    println!("{}", greet::greeting());
+    println!("{} {}", greet::greeting(), answer::answer!());
 }

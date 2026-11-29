@@ -45,7 +45,7 @@ export PATH="$bindir:$PATH"
 repo="$work/repo"
 mkdir -p "$repo/tools/nativelink" "$repo/tools/crun" \
 	"$repo/third_party/crane" "$repo/third_party/python" \
-	"$repo/third_party/musl" "$repo/third_party/zig" "$repo/toolchains/rust" \
+	"$repo/third_party/musl" "$repo/toolchains/rust" \
 	"$repo/tools/reindeer" \
 	"$repo/.devcontainer"
 cp "$renovate_json" "$repo/renovate.json"
@@ -86,16 +86,6 @@ cached_http_archive(
     strip_components = 1,
     urls = ["https://github.com/astral-sh/python-build-standalone/releases/download/20240814/cpython-3.12.0+20240814-x86_64-unknown-linux-gnu-install_only.tar.gz"],
     visibility = ["PUBLIC"],
-)
-EOF
-# A ziglang.org pin; the version repeats in the asset filename.
-cat >"$repo/third_party/zig/BUCK" <<'EOF'
-cached_http_archive(
-    name = "zig_archive",
-    sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
-    size_bytes = 1,
-    strip_components = 1,
-    urls = ["https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz"],
 )
 EOF
 # A static.rust-lang.org pin; the component name precedes the version.
@@ -225,7 +215,7 @@ update_proposed() {
 # Every backdated pin must yield an update decision, not just extract.
 for dep in TraceMachina/nativelink containers/crun astral-sh/uv \
 	google/go-containerregistry busybox tzdata libstdc++ libcom_err opentofu/opentofu \
-	python/cpython astral-sh/python-build-standalone ziglang/zig rust-lang/rust \
+	python/cpython astral-sh/python-build-standalone rust-lang/rust \
 	facebookincubator/reindeer \
 	ghcr.io/devcontainers/features/docker-outside-of-docker \
 	ghcr.io/devcontainers/features/github-cli \

@@ -164,9 +164,25 @@ musl_runtime(
     script = "stage_runtime.sh",
     visibility = [
         "//infra/postgres:",
+        "//third_party/clang:",
         "//third_party/xz:",
         "//tools:",
         "@toolchains//rust:",
+    ],
+)
+
+export_file(
+    name = "unpack_apks",
+    src = "unpack_apks.sh",
+    visibility = ["//third_party/clang:"],
+)
+
+cached_check(
+    name = "unpack_apks_test",
+    exe = "//tools:bash",
+    srcs = [
+        "unpack_apks_test.sh",
+        ":unpack_apks",
     ],
 )
 

@@ -1,0 +1,89 @@
+load("//third_party/musl:defs.bzl", "apk_tree", "musl_shims")
+load("//tools:defs.bzl", "cached_check", "pinned_file", "shellcheck_package")
+
+pinned_file(
+    name = "clang17",
+    sha256 = "a4ce35a5896b2f5e22358e2879490b973ce4231065d3014115e85acd4a5b0ba8",
+    size_bytes = 453826,
+    url = "https://dl-cdn.alpinelinux.org/alpine/v3.19/main/x86_64/clang17-17.0.5-r0.apk",
+)
+
+pinned_file(
+    name = "clang17-headers",
+    sha256 = "d1fa889356f8545d158237a2d7d027b20a9021949680f00c7ba030d35aca6d49",
+    size_bytes = 906042,
+    url = "https://dl-cdn.alpinelinux.org/alpine/v3.19/main/x86_64/clang17-headers-17.0.5-r0.apk",
+)
+
+pinned_file(
+    name = "clang17-libs",
+    sha256 = "41dc5b38189b5761569b0da112aec5e2dfae412fcfae6a0f605177d67b89c80f",
+    size_bytes = 32716702,
+    url = "https://dl-cdn.alpinelinux.org/alpine/v3.19/main/x86_64/clang17-libs-17.0.5-r0.apk",
+)
+
+pinned_file(
+    name = "libffi",
+    sha256 = "f83274059386d644adb54ecc686dcdde20242c1840d6c4e683882e7b4d64f945",
+    size_bytes = 18115,
+    url = "https://dl-cdn.alpinelinux.org/alpine/v3.19/main/x86_64/libffi-3.4.4-r3.apk",
+)
+
+pinned_file(
+    name = "linux-headers",
+    sha256 = "7ee3a6a5cec78c913504f178b48c1e9b1fd3454dc3f68db0f058ff36c85ac3c6",
+    size_bytes = 1624455,
+    url = "https://dl-cdn.alpinelinux.org/alpine/v3.19/main/x86_64/linux-headers-6.5-r0.apk",
+)
+
+pinned_file(
+    name = "llvm17-libs",
+    sha256 = "61968e1c8d87aab349d642514a300561bbb6a12d67ef893bac3ad2790721bbdf",
+    size_bytes = 51761735,
+    url = "https://dl-cdn.alpinelinux.org/alpine/v3.19/main/x86_64/llvm17-libs-17.0.5-r0.apk",
+)
+
+pinned_file(
+    name = "musl-dev",
+    sha256 = "288bfc1248552ced82b42ec3750dd7ff44ad60db2ddbc8a88364f77744ab84c3",
+    size_bytes = 3459512,
+    url = "https://dl-cdn.alpinelinux.org/alpine/v3.19/main/x86_64/musl-dev-1.2.4_git20230717-r6.apk",
+)
+
+# clang and its own libraries, and the C library and kernel headers it
+# compiles against: the tree is both the compiler's dist and its sysroot.
+apk_tree(
+    name = "tree",
+    packages = [
+        ":clang17",
+        ":clang17-headers",
+        ":clang17-libs",
+        ":libffi",
+        ":linux-headers",
+        ":llvm17-libs",
+        ":musl-dev",
+    ],
+)
+
+# clang locates its own headers from /proc/self/exe, which under the loader is
+# the loader, so callers pass -resource-dir=<tree>/usr/lib/clang/17.
+musl_shims(
+    name = "clang_tools",
+    bin_dir = "usr/lib/llvm17/bin",
+    bins = ["clang"],
+    dist = ":tree",
+    library_dirs = ["usr/lib"],
+    runtime = "//third_party/musl:musl_runtime",
+)
+
+cached_check(
+    name = "clang_test",
+    exe = "//tools:bash",
+    srcs = [
+        "clang_test.sh",
+        ":clang_tools",
+        ":tree",
+    ],
+)
+
+shellcheck_package()

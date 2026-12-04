@@ -12,7 +12,7 @@
   },
   "automerge": true,
   "platformAutomerge": true,
-  "automergeStrategy": "merge",
+  "automergeStrategy": "merge-commit",
   "rebaseWhen": "conflicted",
   "gitIgnoredAuthors": [
     "41898282+github-actions[bot]@users.noreply.github.com"

@@ -85,7 +85,7 @@ def _musl_shims_impl(ctx: AnalysisContext) -> list[Provider]:
     library_dirs = [dist.project(d) for d in ctx.attrs.library_dirs]
     contents = {}
     for name in ctx.attrs.bins:
-        inv = _musl_invocation(info, library_dirs, dist.project("bin/" + name), path_format = '"$here/{}"', argv0 = '"$0"')
+        inv = _musl_invocation(info, library_dirs, dist.project(ctx.attrs.bin_dir + "/" + name), path_format = '"$here/{}"', argv0 = '"$0"')
         body = cmd_args(
             "#!/bin/sh",
             'here="$(dirname "$0")"',
@@ -103,10 +103,31 @@ def _musl_shims_impl(ctx: AnalysisContext) -> list[Provider]:
 musl_shims = rule(
     impl = _musl_shims_impl,
     attrs = {
-        "bins": attrs.list(attrs.string(), doc = "Names under the dist's bin/ to shim."),
+        "bin_dir": attrs.string(default = "bin", doc = "Dist directory holding the binaries."),
+        "bins": attrs.list(attrs.string(), doc = "Names under the dist's bin_dir to shim."),
         "dirs": attrs.list(attrs.string(), default = [], doc = "Dist directories linked beside bin/."),
-        "dist": attrs.dep(providers = [DefaultInfo], doc = "Directory artifact holding bin/ and the dirs to link."),
+        "dist": attrs.dep(providers = [DefaultInfo], doc = "Directory artifact holding bin_dir and the dirs to link."),
         "library_dirs": attrs.list(attrs.string(), default = ["lib"], doc = "Dist directories added to the library path."),
         "runtime": attrs.dep(providers = [MuslRuntimeInfo]),
+    },
+)
+
+# The files of pinned apks at their packaged paths, as one directory: a
+# sysroot, or a dist for musl_shims.
+def _apk_tree_impl(ctx: AnalysisContext) -> list[Provider]:
+    out = ctx.actions.declare_output("tree", dir = True)
+    pkgs = [pkg[DefaultInfo].default_outputs[0] for pkg in ctx.attrs.packages]
+    ctx.actions.run(
+        cmd_args("/bin/sh", ctx.attrs.script, out.as_output(), *pkgs),
+        category = "apk_tree",
+        allow_cache_upload = True,
+    )
+    return [DefaultInfo(default_output = out)]
+
+apk_tree = rule(
+    impl = _apk_tree_impl,
+    attrs = {
+        "packages": attrs.list(attrs.dep(providers = [DefaultInfo]), doc = "pinned_file targets to unpack."),
+        "script": attrs.default_only(attrs.source(default = "//third_party/musl:unpack_apks")),
     },
 )

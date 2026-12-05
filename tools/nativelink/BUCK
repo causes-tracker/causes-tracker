@@ -3,8 +3,8 @@ load("//tools/nativelink:bash.bzl", "bash_bundle")
 load("//tools/nativelink:busybox.bzl", "busybox")
 load("//tools/nativelink:layer.bzl", "worker_layer")
 load("//tools/nativelink:pin.bzl", "WORKER_LAYER_DIGEST")
+load("//tools/nativelink:repin.bzl", "repin")
 load("//tools/nativelink:rootfs.bzl", "busybox_rootfs")
-load("//tools/nativelink:rootfs_manifest.bzl", "rootfs_manifest_update")
 
 export_file(
     name = "install_sh",
@@ -72,8 +72,8 @@ cached_check(
 
 # The golden rootfs.manifest reads back the layer tar and lists every field its
 # digest depends on, so a re-pin's PR diff shows what changed in the worker
-# image. On a re-pin, regenerate it alongside WORKER_LAYER_DIGEST with:
-#   buck2 run //tools/nativelink:rootfs_manifest_update
+# image. A re-pin regenerates it together with WORKER_LAYER_DIGEST, as
+# README.md describes.
 cached_check(
     name = "rootfs_manifest_test",
     exe = "//third_party/python:py",
@@ -93,13 +93,36 @@ cached_check(
     ],
 )
 
-rootfs_manifest_update(
-    name = "rootfs_manifest_update",
-    dest = "tools/nativelink/rootfs.manifest",
+repin(
+    name = "repin",
     exec_compatible_with = ["//platforms:image_build_enabled"],
+    layer = ":layer_build",
+    manifest = "rootfs.manifest",
+    manifest_script = "rootfs_manifest.py",
+    pin = "pin.bzl",
     py = "//third_party/python:py",
-    script = "rootfs_manifest.py",
-    tar = ":layer[layer]",
+    script = "repin.py",
+)
+
+cached_check(
+    name = "repin_test",
+    exe = "//third_party/python:py",
+    srcs = [
+        "repin_test.py",
+        "pin.bzl",
+        "rootfs.manifest",
+        ":repin",
+    ],
+)
+
+cached_check(
+    name = "repin_unit_test",
+    exe = "//third_party/python:py",
+    srcs = [
+        "repin_unit_test.py",
+        "repin.py",
+        "pin.bzl",
+    ],
 )
 
 worker_layer(

@@ -16,6 +16,7 @@ RustSysrootInfo = provider(fields = {
 # laid over it, where rustc looks for core, alloc and std, and the cargo,
 # clippy and llvm-tools binaries added to bin/, so one shim tree serves every
 # tool.
+# rust-lld is linked as ld.lld, the name under which lld links ELF.
 def _rust_sysroot_impl(ctx: AnalysisContext) -> list[Provider]:
     out = ctx.actions.declare_output("sysroot", dir = True)
     rustlib = "lib/rustlib/{}".format(ctx.attrs.target)
@@ -24,7 +25,8 @@ def _rust_sysroot_impl(ctx: AnalysisContext) -> list[Provider]:
             "/bin/sh",
             "-c",
             'set -eu; cp -a "$1/." "$6/"; mkdir -p "$6/$7/lib"; cp -a "$2/$7/lib/." "$6/$7/lib/"; ' +
-            'cp -a "$3/bin/." "$6/bin/"; cp -a "$4/$7/bin/." "$6/bin/"; cp -a "$5/bin/." "$6/bin/"',
+            'cp -a "$3/bin/." "$6/bin/"; cp -a "$4/$7/bin/." "$6/bin/"; cp -a "$5/bin/." "$6/bin/"; ' +
+            'ln -s "../$7/bin/rust-lld" "$6/bin/ld.lld"',
             "sysroot",
             ctx.attrs.rustc[DefaultInfo].default_outputs[0],
             ctx.attrs.std[DefaultInfo].default_outputs[0],
@@ -74,8 +76,9 @@ def _musl_rust_toolchain_impl(ctx: AnalysisContext) -> list[Provider]:
             default_edition = ctx.attrs.default_edition,
             nightly_features = False,
             panic_runtime = PanicRuntime("unwind"),
-            # zig cc supplies crt, libc and unwind.
-            rustc_flags = ["-Clink-self-contained=no"],
+            # Static links take crt, libc and unwind from the sysroot's
+            # self-contained directory.
+            rustc_flags = ["-Clink-self-contained=yes"],
             rustc_target_triple = ctx.attrs.sysroot[RustSysrootInfo].target,
             rustdoc = RunInfo(args = rustdoc),
             sysroot_path = ctx.attrs.sysroot[DefaultInfo].default_outputs[0],

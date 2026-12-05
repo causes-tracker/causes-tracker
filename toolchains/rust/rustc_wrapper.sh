@@ -4,8 +4,8 @@
 # a rename, which fails with EXDEV on the worker, where the declared paths are
 # on another mount than rustc's temporaries.
 # PATH gets the staged bash for the prelude's `#!/usr/bin/env bash` linker
-# wrapper, which rustc runs, and /bin for the busybox utilities that wrapper's
-# zig_flatten.sh runs.
+# wrapper, which rustc runs, and /bin for the dirname that the clang and lld
+# loader scripts run.
 #
 # Invoked as: rustc_wrapper.sh <bash-bin-dir> <rustc> <args...>
 # The prelude's rustc driver passes the compile flags as one @argsfile.

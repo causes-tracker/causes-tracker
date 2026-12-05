@@ -1,5 +1,5 @@
 load("//tools:defs.bzl", "cached_check", "pinned_file", "shellcheck_package")
-load(":defs.bzl", "musl_runtime")
+load(":defs.bzl", "musl_link_libs", "musl_runtime")
 
 pinned_file(
     name = "bash",
@@ -175,6 +175,12 @@ export_file(
     name = "unpack_apks",
     src = "unpack_apks.sh",
     visibility = ["//third_party/clang:"],
+)
+
+musl_link_libs(
+    name = "link_libs",
+    runtime = ":musl_runtime",
+    visibility = ["@toolchains//:"],
 )
 
 cached_check(

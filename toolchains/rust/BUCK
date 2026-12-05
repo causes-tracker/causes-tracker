@@ -65,6 +65,8 @@ musl_shims(
     bins = [
         "cargo",
         "clippy-driver",
+        "ld.lld",
+        "llvm-ar",
         "llvm-objcopy",
         "llvm-strip",
         "rustc",

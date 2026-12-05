@@ -63,6 +63,7 @@ apk_tree(
         ":llvm17-libs",
         ":musl-dev",
     ],
+    visibility = ["@toolchains//:"],
 )
 
 # clang locates its own headers from /proc/self/exe, which under the loader is
@@ -74,6 +75,7 @@ musl_shims(
     dist = ":tree",
     library_dirs = ["usr/lib"],
     runtime = "//third_party/musl:musl_runtime",
+    visibility = ["@toolchains//:"],
 )
 
 cached_check(

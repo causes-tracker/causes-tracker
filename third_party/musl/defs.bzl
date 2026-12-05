@@ -131,3 +131,21 @@ apk_tree = rule(
         "script": attrs.default_only(attrs.source(default = "//third_party/musl:unpack_apks")),
     },
 )
+
+# The runtime's libc and libgcc_s under the names a linker searches for
+# (-lc, -lgcc_s), for linking shared objects that a runtime binary loads.
+def _musl_link_libs_impl(ctx: AnalysisContext) -> list[Provider]:
+    info = ctx.attrs.runtime[MuslRuntimeInfo]
+    out = ctx.actions.declare_output("lib", dir = True)
+    ctx.actions.assembled_dir(out, contents = {
+        "libc.so": assembled_dir.symlink(info.loader),
+        "libgcc_s.so": assembled_dir.symlink(info.runtime.project("libgcc_s.so.1")),
+    })
+    return [DefaultInfo(default_output = out.with_associated_artifacts([info.runtime]))]
+
+musl_link_libs = rule(
+    impl = _musl_link_libs_impl,
+    attrs = {
+        "runtime": attrs.dep(providers = [MuslRuntimeInfo]),
+    },
+)

@@ -26,10 +26,11 @@ Flag any hunk a reviewer would meet with "why is this in the diff?".
 For every deleted comment or doc line, it must have gone false or redundant.
 A still-accurate, non-obvious comment dropped during a rewrite is a regression — the surrounding change being legitimate is not cover.
 
-## 3. Narrative reads against the base, never prior drafts of this branch
+## 3. Narrative never reads against prior drafts of this branch
 
-Comments, docs, the commit message, and the PR body describe what the code IS versus the base.
-Flag "no longer", "instead of", "previously", "no default", "avoids X", "rather than", and any reference to a concept not present in the base.
+Comments and docs describe the code as it is.
+In them, flag "no longer", "instead of", "previously", "no default", "avoids X", "rather than", and any reference to a concept not present in the code as it stands.
+The commit message says why the base changed, and may speak of the base; flag any reference to an intermediate state of the branch.
 
 ## 4. Comments earn their place
 

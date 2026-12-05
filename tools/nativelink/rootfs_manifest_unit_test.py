@@ -7,6 +7,7 @@ alters the projection or the mode dispatch fails here.
 argv[1] is rootfs_manifest.py, argv[2] the output to touch on success.
 """
 
+import contextlib
 import hashlib
 import importlib.util
 import io
@@ -107,8 +108,11 @@ with tempfile.TemporaryDirectory() as td:
     write_tar(other, [(_member("f", tarfile.REGTYPE, 0o755), BODY)])
     rm.main(["prog", "build", other, stale])
     missing = os.path.join(td, "missing_stamp")
-    assert rm.main(["prog", tar, stale, missing]) == 1
+    said = io.StringIO()
+    with contextlib.redirect_stderr(said):
+        assert rm.main(["prog", tar, stale, missing]) == 1
     assert not os.path.exists(missing)
+    assert "tools/nativelink/README.md" in said.getvalue(), said.getvalue()
 
     # validate: a matching digest stamps success.
     dg = os.path.join(td, "digest")
@@ -128,6 +132,7 @@ with tempfile.TemporaryDirectory() as td:
     assert ser["status"] == "failure", ser
     assert "abc123" in ser["message"] and "wrong" in ser["message"], ser
     assert "only the tar serialization differs" in ser["message"], ser
+    assert "tools/nativelink/README.md" in ser["message"], ser
 
     # validate: a mismatch against a manifest the tar no longer matches carries
     # the diff naming the changed member.
@@ -137,6 +142,7 @@ with tempfile.TemporaryDirectory() as td:
         differ = json.load(fh)["data"]
     assert differ["status"] == "failure", differ
     assert "-- 0755" in differ["message"] and "+- 0644" in differ["message"], differ
+    assert "tools/nativelink/README.md" in differ["message"], differ
 
 with open(out, "w", encoding="utf-8") as fh:
     fh.write("ok")

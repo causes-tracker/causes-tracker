@@ -1,13 +1,16 @@
 load("@prelude//toolchains:python.bzl", "python_bootstrap_toolchain")
-load("//cxx:defs.bzl", "zig_cxx_toolchain")
+load("//cxx:defs.bzl", "clang_cxx_toolchain")
 load("//rust:defs.bzl", "musl_rust_toolchain")
 
-zig_cxx_toolchain(
+clang_cxx_toolchain(
     name = "cxx",
+    clang_tools = "@root//third_party/clang:clang_tools",
+    link_libs = "@root//third_party/musl:link_libs",
     llvm_tools = "//rust:rust_tools",
-    target = "x86_64-linux-musl",
+    resource_dir = "usr/lib/clang/17",
+    sysroot = "@root//third_party/clang:tree",
+    target = "x86_64-unknown-linux-musl",
     visibility = ["//rust/check:"],
-    zig = "@root//third_party/zig:zig",
 )
 
 musl_rust_toolchain(

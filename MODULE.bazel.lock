@@ -494,7 +494,7 @@
     },
     "@@rules_multitool+//multitool:extension.bzl%multitool": {
       "general": {
-        "bzlTransitiveDigest": "4uKHgxYOLQrrDO/QYI+1ZGbjujszGN6e1EnsCpTjYT8=",
+        "bzlTransitiveDigest": "JVp1pOHs0B5p0Ici5lmti69evkRpj4S/znUk/1K2rHQ=",
         "usagesDigest": "ECQSWUVv2JRfJfCWkmbKt64n7RT16pbFJ8df4qZA9Y0=",
         "recordedInputs": [
           "REPO_MAPPING:bazel_features+,bazel_features_globals bazel_features++version_extension+bazel_features_globals",
@@ -743,7 +743,7 @@
     },
     "@@rules_rust+//crate_universe/private:internal_extensions.bzl%cu_nr": {
       "general": {
-        "bzlTransitiveDigest": "3UziL7eBTFI52JKtV8/w2MKFRXKgq1X0MiHrsI2oMTk=",
+        "bzlTransitiveDigest": "LWCzsbThsTWXvNL+0mPUhinblXldBG4BuP3Vfgd57kc=",
         "usagesDigest": "qhmy4zrnFb6knNQRx2XBCVfHObom0vnflm+sibd7SA0=",
         "recordedInputs": [
           "REPO_MAPPING:bazel_features+,bazel_features_globals bazel_features++version_extension+bazel_features_globals",

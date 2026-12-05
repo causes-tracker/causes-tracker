@@ -51,12 +51,7 @@ if [[ -e "$root/.buckroot" ]] && no_daemon; then
 	fi
 
 	if [[ -f "$root/.buckconfig.local" ]]; then
-		printf '[buck2_re_client]\n%s\n%s\n%s\n%s\n' \
-			'  engine_address = remote.buildbuddy.io' \
-			'  action_cache_address = remote.buildbuddy.io' \
-			'  cas_address = remote.buildbuddy.io' \
-			'  tls = true' \
-			>"$root/.buckconfig.prelaunch"
+		cp "$root/tools/buck2/prelaunch.buckconfig" "$root/.buckconfig.prelaunch"
 	fi
 	bootstrap_rc=0
 	targets=(

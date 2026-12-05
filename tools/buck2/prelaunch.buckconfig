@@ -1,0 +1,8 @@
+# Points buck2 straight at BuildBuddy, for a worker-image build made with
+# no executor running. Takes effect as .buckconfig.prelaunch, which
+# .buckconfig includes; a daemon reads these addresses only when it starts.
+[buck2_re_client]
+  engine_address = remote.buildbuddy.io
+  action_cache_address = remote.buildbuddy.io
+  cas_address = remote.buildbuddy.io
+  tls = true

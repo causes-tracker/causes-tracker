@@ -4,11 +4,13 @@ name: renovate-sha
 # with a stale sha256 pin. Recompute it and push the fix back to the
 # Renovate branch before CI runs, like renovate-lockfile does for
 # lockfiles.
+# A bump that changes the worker rootfs also arrives with a stale layer
+# digest and manifest; those are re-pinned the same way.
 #
 # The push uses AUTO_QUEUE_TOKEN (not the default GITHUB_TOKEN) because
 # pushes performed with GITHUB_TOKEN do not create new workflow runs,
 # which would leave the PR's checks stuck on the pre-fix commit.
-# Our own fix push retriggers this workflow; the script is idempotent,
+# Our own fix push can retrigger this workflow; every step is idempotent,
 # so that run finds nothing to change and stops.
 on:
   push:
@@ -69,6 +71,25 @@ jobs:
             fi
             bash tools/renovate/update_archive_sha.sh "$pinfile" "$base"
           done <<<"$changed"
+      - name: Install buck2
+        run: sudo bash tools/buck2/install.sh /usr/local/bin
+      # With a key the image platform reads the shared cache, and with no
+      # executor running the cache is BuildBuddy itself, as for the
+      # launcher's pre-start build.
+      - name: Point buck2 at the shared cache
+        env:
+          BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_ORG_API_KEY }}
+        run: |
+          sed "s/YOUR_KEY_HERE/${BUILDBUDDY_API_KEY}/" \
+            .buckconfig.local.template > .buckconfig.local
+          cp tools/buck2/prelaunch.buckconfig .buckconfig.prelaunch
+      # An unchanged rootfs rewrites the digest and manifest to the same bytes.
+      # This runs buck2-bin directly: the launcher refuses to start over the
+      # stale pin this step repairs.
+      - name: Re-pin the worker layer
+        run: |
+          buck2-bin run --local-only //tools/nativelink:rootfs_manifest_update
+          buck2-bin run --local-only //tools/nativelink:pin_update
       - name: Push fix if the pins changed
         run: |
           rc=0
@@ -81,5 +102,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "chore: recompute pinned sha256 checksums"
+          git commit -am "chore: recompute pins"
           git push

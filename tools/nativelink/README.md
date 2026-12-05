@@ -28,7 +28,7 @@ But when the pin in source changes under a running session, builds fail.
 The running NativeLink still advertises the old digest, so the scheduler refuses every remotely-executed action that misses the cache: `Action cannot be scheduled, no worker can satisfy: 'container-image'`.
 What to do depends on where the new pin came from.
 If it arrived by rebasing onto or checking out a merged bump, run `buck2 kill`: the next command starts NativeLink on the new pin.
-If you are making the bump, keep the session and run step 3 below.
+If you are making the bump, keep the session and carry on from step 3 below.
 Restarting instead would get you a build, but it skips the check that matters: the launcher builds the new image on your machine, so nothing shows that the old image can build its successor.
 
 To actually validate a digest bump before committing to it, run the new rootfs's construction *on the still-live old worker*, with the platform's advertised digest deliberately pointed at the old value while the content being built and checked comes from the new pin already in source.
@@ -39,11 +39,21 @@ To actually validate a digest bump before committing to it, run the new rootfs's
 #    advertising the old digest.
 buck2 build //...
 
-# 2. Switch the working copy to the PR (new pin), without touching the
+# 2. Switch the working copy to the PR (new rootfs), without touching the
 #    running buck2 daemon or NativeLink.
 jj edit <pr-branch>
 
-# 3. Force the construction/validation actions onto the still-running old
+# 3. If the PR changes the rootfs without re-pinning it, write the new
+#    manifest and digest.
+#    The launcher refuses to start over a stale pin, which is why this
+#    needs the session step 1 started.
+#    The pin goes last: once written, layer builds request a worker
+#    advertising the new digest, and none is running yet.
+#    pin_update prints the digest it replaces, which step 4 needs.
+buck2 run //tools/nativelink:rootfs_manifest_update
+buck2 run //tools/nativelink:pin_update
+
+# 4. Force the construction/validation actions onto the still-running old
 #    worker by pinning the platform property to the OLD digest, while the
 #    actions themselves build and check against whatever pin.bzl says now
 #    (the new digest). A pass here proves the new rootfs is buildable and
@@ -51,13 +61,13 @@ jj edit <pr-branch>
 buck2 build -c image_build.container_image=<old-digest> \
   '//tools/nativelink:layer[layer][digest]'
 
-# 4. Only now is it safe to retire the old worker.
+# 5. Only now is it safe to retire the old worker.
 buck2 kill
 
-# 5. Fresh boot picks up the new pin for both the worker's advertised
+# 6. Fresh boot picks up the new pin for both the worker's advertised
 #    digest and every action's requested digest; run the full suite to
 #    catch regressions under the new image.
 buck2 build //...
 ```
 
-If step 3 fails, the new rootfs isn't safely buildable from the current image — fix that before merging the pin bump, not after.
+If step 4 fails, the new rootfs isn't safely buildable from the current image — fix that before merging the pin bump, not after.

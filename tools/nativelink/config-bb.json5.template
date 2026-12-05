@@ -89,6 +89,9 @@
     {
       name: "MAIN_SCHEDULER",
       simple: {
+        // Fail a request no worker can match, such as one for a container-image
+        // nobody offers; left queued, it hangs the build.
+        unsatisfiable_action_timeout_s: 1,
         supported_platform_properties: {
           cpu_count: "minimum",
           OSFamily: "priority",

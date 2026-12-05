@@ -95,7 +95,7 @@ cached_check(
 
 rootfs_manifest_update(
     name = "rootfs_manifest_update",
-    dest = "tools/nativelink/rootfs.manifest",
+    dest = "rootfs.manifest",
     exec_compatible_with = ["//platforms:image_build_enabled"],
     py = "//third_party/python:py",
     script = "rootfs_manifest.py",

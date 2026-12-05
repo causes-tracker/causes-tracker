@@ -4,9 +4,9 @@ downloaded_tool(
     name = "reindeer",
     decompressor = "//third_party/zstd:zstd",
     out = "reindeer",
-    sha256 = "68fcefa3f638a07b15bd2813ec7914dd37f0e8372c518ef86fdc7b14dfad7fb5",
-    size_bytes = 14696951,
-    url = "https://github.com/facebookincubator/reindeer/releases/download/v2026.11.16.00/reindeer-x86_64-unknown-linux-musl.zst",
+    sha256 = "a9bb2f8f03ffd2025638f64f6a3350ce6b94d786545834b52f68701b171bd7b9",
+    size_bytes = 14695866,
+    url = "https://github.com/facebookincubator/reindeer/releases/download/v2026.11.23.00/reindeer-x86_64-unknown-linux-musl.zst",
 )
 
 cached_check(

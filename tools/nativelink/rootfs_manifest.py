@@ -28,6 +28,8 @@ import tarfile
 # a different value.
 _NORMALIZED = {"uid": 0, "gid": 0, "mtime": 0, "uname": "", "gname": ""}
 
+_REPIN = "to accept the built layer, re-pin as tools/nativelink/README.md describes"
+
 
 def _row(kind, mode, size, name, extra=""):
     return "{} {:04o} {:>10} {}{}".format(kind, mode, size, name, extra)
@@ -83,7 +85,7 @@ def _validate(digest_file, expected, tar, golden, stamp):
         with open(golden, encoding="utf-8") as fh:
             want = fh.read()
         built = _manifest(tar)
-        head = "Layer digest {} does not match expected {}".format(actual, expected)
+        head = "Layer digest {} does not match expected {} ({})".format(actual, expected, _REPIN)
         name = golden.rsplit("/", 1)[-1]
         if built == want:
             # Same content, different bytes: a serialization difference, not a
@@ -118,11 +120,8 @@ def main(argv):
         want = fh.read()
     if built != want:
         sys.stderr.write(
-            "rootfs manifest does not match {}; the worker rootfs changed. "
-            "Regenerate it (buck2 run //tools/nativelink:rootfs_manifest_update) "
-            "alongside WORKER_LAYER_DIGEST; the diff below describes the change:\n".format(
-                golden.rsplit("/", 1)[-1]
-            )
+            "rootfs manifest does not match {}; the worker rootfs changed ({}). "
+            "The diff below describes the change:\n".format(golden.rsplit("/", 1)[-1], _REPIN)
         )
         sys.stderr.write(_diff(want, built, "golden", "built"))
         return 1

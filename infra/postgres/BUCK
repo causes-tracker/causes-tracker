@@ -5,8 +5,8 @@ load("//tools:defs.bzl", "cached_check", "cached_http_archive", "shellcheck_pack
 # busybox worker needs the musl build.
 cached_http_archive(
     name = "postgres_extracted",
-    sha256 = "c864af924c32dadfeaca61585fc7092679c8b6374162e62e96e33d9ece0d55c2",
-    size_bytes = 26108430,
+    sha256 = "d1aa6f1a7bd9b746897562e73e99c0e66a099038faeda69d60c3cb00c157faa1",
+    size_bytes = 103481839,
     strip_components = 1,
     urls = ["https://github.com/theseus-rs/postgresql-binaries/releases/download/18.7.0/postgresql-18.7.0-x86_64-unknown-linux-musl.tar.gz"],
 )

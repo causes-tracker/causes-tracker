@@ -630,3 +630,46 @@ This avoids the need for vector clocks or consensus protocols.
 **Consequences:** The protocol is simple (one RPC, one watermark per project, at-least-once with dedup) but handles complex topologies correctly.
 The topological ordering proof relies on snapshot isolation — implementations must enforce this.
 The watermark mechanism adds two columns per journal row (Postgres-specific) but is invisible in the proto wire format.
+
+---
+
+## ADR-014: Repeatability check — run selected actions twice in the executor
+
+**Status:** Proposed
+
+**Context:** The buck2 build (`.buckconfig`, `toolchains/`), which runs alongside Bazel, caches action results on its `default` platform by the hash of each action's command and inputs.
+When an action's output differs between two executions, a genuine cache miss upstream no longer converges: every dependent action misses too.
+`zig c++`, the linker of the cxx toolchain, does this today: it writes the action's directory into the binary it links.
+Nothing in the build detects it; it was found by building everything twice with the cache bypassed and comparing digests.
+The check must run in the normal cached build, without bypassing or busting the cache, and must cover any tool, not only this one.
+
+The check has to use the command line the rules actually produce.
+A probe that calls the tool directly proves only the flags the probe itself passes.
+A twice mode inside the toolchain's own wrapper scripts misses every command that does not pass through them, such as archive unpacking today and build-script runs once third-party crates are built.
+Two real targets cannot be compared, because a target's label feeds its command line (`-Cmetadata` for rustc, output paths for every rule).
+An action cannot run twice in the graph, because the second run is a cache hit.
+
+**Decision:** The executor runs a selected action twice and compares the results.
+
+- A target opts in with `exec_compatible_with = ["//platforms:twice_enabled"]`, which routes its actions to a new execution platform `twice`, equal to `default` plus the remote-execution property `repeat = twice`.
+- NativeLink's `entrypoint` prefixes every action's command with a script from the worker rootfs, `additional_environment` passes it the action's `repeat` property and action directory, and the scheduler's `supported_platform_properties` accepts `repeat`.
+- Without the property the script execs the command.
+- With it the script copies the action's input directory to a second path of a different length (a real copy: new inodes and mtimes, no hard links), runs the command in each with its own `TMPDIR`, and compares file contents, modes and symlink targets across the two trees.
+  A difference fails the action and names the paths.
+  Outputs are uploaded from the original directory only.
+- A new `probes//` action that writes its working directory is routed to `twice`, and CI asserts it fails on the comparison.
+- Routed: the toolchain check crates (`toolchains//rust/check`), and third-party build-script runs once third-party crates are built.
+
+**Consequences:** A routed action is an ordinary cached action; it re-runs, twice, only when its tool, flags, inputs or the worker image change.
+Any tool and any rule is covered by routing a target, with no tool-specific code.
+A routed build-script run would cost twice its time on a cache miss.
+Every action passes through the entrypoint script, so a defect there affects the whole build.
+The script is part of the rootfs, so editing it re-keys every action.
+The mechanism depends on three NativeLink settings; an executor that ignores the property runs the action once and the check passes without checking, which only the CI probe detects.
+Both runs share one worker, so differences between machines (core count, CPU features, kernel) are not exercised, nor is output that embeds a timestamp coarser than the gap between the two runs (a date, say).
+
+**Open questions:**
+
+- Whether routing a target to a further remote execution platform changes anything about its outputs beyond the platform property, and what it costs that the toolchain's exec dependencies are configured once more for that platform.
+- Whether build-script runs are the right set to route, or too many, or too few.
+- Whether the dependence on NativeLink is acceptable.

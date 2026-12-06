@@ -3,8 +3,8 @@ source tree after a re-pin.
 """
 
 def _rootfs_manifest_update_impl(ctx: AnalysisContext) -> list[Provider]:
-    # buck2 run's cwd is the project root, so `dest` is a source-relative path
-    # (see lib/rust sqlx copyback for the same idiom).
+    # buck2 run passes a source file as its absolute path in the checkout, so
+    # the write lands on `dest` from any cwd.
     return [
         DefaultInfo(),
         RunInfo(args = cmd_args(
@@ -19,7 +19,7 @@ def _rootfs_manifest_update_impl(ctx: AnalysisContext) -> list[Provider]:
 rootfs_manifest_update = rule(
     impl = _rootfs_manifest_update_impl,
     attrs = {
-        "dest": attrs.string(doc = "Source-relative path to write the manifest to."),
+        "dest": attrs.source(doc = "The committed manifest, overwritten in place."),
         "py": attrs.exec_dep(providers = [RunInfo]),
         "script": attrs.source(),
         "tar": attrs.dep(providers = [DefaultInfo]),

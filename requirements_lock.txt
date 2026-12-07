@@ -16,9 +16,9 @@ columnar==1.4.1 \
     --hash=sha256:8efb692a7e6ca07dcc8f4ea889960421331a5dffa8e5af81f0a67ad8ea1fc798 \
     --hash=sha256:c3cb57273333b2ff9cfaafc86f09307419330c97faa88dcfe23df05e6fbb9c72
     # via pymarkdownlnt
-deepmerge==3.0.1 \
-    --hash=sha256:35b39a4cb92cf328d6eca61cbbf65f68a37c2ceb3085f0f853cbb2e52a59fc23 \
-    --hash=sha256:35c96f6a68fcf90719a5b31d9f8042ecef6c00fb56836660d33455d0f5cfda65
+deepmerge==4.0.1 \
+    --hash=sha256:202ddf31db72511b14999f3a80e2067c410ee56a32a2030316a9fe529b6d7438 \
+    --hash=sha256:6da2dd853cc51abb3968436b22bc0e9e72783c563e8116157822f81a50092b00
     # via zensical
 ghp-import==2.1.0 \
     --hash=sha256:8337dd7b50877f163d4c0289bc1f1c7f127550241988d568c1db512c4324a619 \

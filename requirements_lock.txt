@@ -478,10 +478,6 @@ pyyaml==6.0.4 \
     #   pymdown-extensions
     #   yamllint
     #   zensical
-six==1.17.0 \
-    --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 \
-    --hash=sha256:ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81
-    # via python-dateutil
 sly==0.5 \
     --hash=sha256:20485483259eec7f6ba85ff4d2e96a4e50c6621902667fc2695cc8bc2a3e5133 \
     --hash=sha256:251d42015e8507158aec2164f06035df4a82b0314ce6450f457d7125e7649024
@@ -566,6 +562,10 @@ typing-extensions==4.16.0 \
     #   application-file-scanner
     #   application-properties
     #   pymarkdownlnt
+tzdata==2026.6 \
+    --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec \
+    --hash=sha256:85d2cd9c09f81f0bb29db27759fc83af4f1e620efb814f8c5bf8b4cc4feece6d
+    # via python-dateutil
 wcwidth==0.9.5 \
     --hash=sha256:020031ef4b8d11c8f3247103b9fb9ea5adea7474ed2bb0a3beeb1633c6ab00e6 \
     --hash=sha256:0e83dbb5d10874d3ace494358b6aa3b21b552359b1a553f3a37fef25705876f3 \

@@ -6,7 +6,7 @@ downloaded_tool(
     out = "reindeer",
     sha256 = "a9bb2f8f03ffd2025638f64f6a3350ce6b94d786545834b52f68701b171bd7b9",
     size_bytes = 14695866,
-    url = "https://github.com/facebookincubator/reindeer/releases/download/v2026.11.23.00/reindeer-x86_64-unknown-linux-musl.zst",
+    url = "https://github.com/facebookincubator/reindeer/releases/download/v2026.11.30.00/reindeer-x86_64-unknown-linux-musl.zst",
 )
 
 cached_check(

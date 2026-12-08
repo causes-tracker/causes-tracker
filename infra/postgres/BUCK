@@ -8,7 +8,7 @@ cached_http_archive(
     sha256 = "d1aa6f1a7bd9b746897562e73e99c0e66a099038faeda69d60c3cb00c157faa1",
     size_bytes = 103481839,
     strip_components = 1,
-    urls = ["https://github.com/theseus-rs/postgresql-binaries/releases/download/18.7.0/postgresql-18.7.0-x86_64-unknown-linux-musl.tar.gz"],
+    urls = ["https://github.com/theseus-rs/postgresql-binaries/releases/download/19.0.0/postgresql-19.0.0-x86_64-unknown-linux-musl.tar.gz"],
 )
 
 musl_shims(

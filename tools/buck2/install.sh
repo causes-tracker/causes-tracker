@@ -6,7 +6,7 @@ set -euo pipefail
 
 BINDIR="${1:-/usr/local/bin}"
 BUCK2_VERSION=2026-12-01
-BUCK2_SHA256=0279c16e7229a484cb0e67d678ac3c6d1661648c89124917f2ae0d92472413ea
+BUCK2_SHA256=77d187802fabc1b7bad1ffd7bb150ed4835b6ad8da326a90542ebb19651495e4
 install_release facebook/buck2 "$BUCK2_SHA256" \
 	"$BUCK2_VERSION" "buck2-x86_64-unknown-linux-musl.zst" \
 	zst buck2-bin "$BINDIR"

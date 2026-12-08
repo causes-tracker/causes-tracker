@@ -4,8 +4,8 @@ downloaded_tool(
     name = "reindeer",
     decompressor = "//third_party/zstd:zstd",
     out = "reindeer",
-    sha256 = "a9bb2f8f03ffd2025638f64f6a3350ce6b94d786545834b52f68701b171bd7b9",
-    size_bytes = 14695866,
+    sha256 = "ec3c126c5e40e6f781d77470796053c1e3021d2cbcba71a009cfbce0e930f20f",
+    size_bytes = 14812544,
     url = "https://github.com/facebookincubator/reindeer/releases/download/v2026.11.30.00/reindeer-x86_64-unknown-linux-musl.zst",
 )
 

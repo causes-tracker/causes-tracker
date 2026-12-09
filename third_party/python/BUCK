@@ -20,8 +20,8 @@ cached_http_archive(
     # C extension statically linked in — lib-dynload is empty); the sibling
     # python/build is unrelated build-artifact output that paths excludes.
     paths = ["python/install"],
-    sha256 = "de4ea04707e80c9a005ea951958d1ea79f7655c3e8682ca4d53c3803d9635a56",
-    size_bytes = 41240941,
+    sha256 = "8f5725379f283e0d64a4c47f6013e9b2b959b36d4c3cd3bf934eda268dd38313",
+    size_bytes = 41352470,
     exec_compatible_with = ["//platforms:image_build_enabled"],
     strip_components = 2,
     urls = ["https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.15.2+20261201-x86_64-unknown-linux-musl-noopt+static-full.tar.zst"],

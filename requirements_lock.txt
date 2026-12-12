@@ -16,10 +16,6 @@ columnar==1.4.1 \
     --hash=sha256:8efb692a7e6ca07dcc8f4ea889960421331a5dffa8e5af81f0a67ad8ea1fc798 \
     --hash=sha256:c3cb57273333b2ff9cfaafc86f09307419330c97faa88dcfe23df05e6fbb9c72
     # via pymarkdownlnt
-deepmerge==4.0.1 \
-    --hash=sha256:202ddf31db72511b14999f3a80e2067c410ee56a32a2030316a9fe529b6d7438 \
-    --hash=sha256:6da2dd853cc51abb3968436b22bc0e9e72783c563e8116157822f81a50092b00
-    # via zensical
 ghp-import==2.1.0 \
     --hash=sha256:8337dd7b50877f163d4c0289bc1f1c7f127550241988d568c1db512c4324a619 \
     --hash=sha256:9c535c4c61193c2df8871222567d7fd7e5014d835f97dc7b7439069e2413d343
@@ -612,3 +608,7 @@ zensical==0.1.5 \
     --hash=sha256:ddebabd31d11111cefe105703c151c5585274737c7b45f0ec7cd0b3495023cd0 \
     --hash=sha256:ec6e5bd33d5cadfecaec7fb31aa3b4a4033c8f8cb5f298ac4fd3eb49c4841133
     # via -r requirements.in
+zensical-ui==0.0.44 \
+    --hash=sha256:7c47d4f02b5ac6aedbd0ea0b9591012e13519448df75d5e009af2ea0e60567f2 \
+    --hash=sha256:d3f15987042c1b9930df85418a1400c52a3bec96e310e35d42e4f9e69ffd8b9b
+    # via zensical

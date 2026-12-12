@@ -99,7 +99,7 @@ rootfs_manifest_update(
     exec_compatible_with = ["//platforms:image_build_enabled"],
     py = "//third_party/python:py",
     script = "rootfs_manifest.py",
-    tar = ":layer[layer]",
+    tar = ":layer_build",
 )
 
 worker_layer(

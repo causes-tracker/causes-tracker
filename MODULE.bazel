@@ -112,7 +112,7 @@ filegroup(
 http_archive(
     name = "uv_linux_amd64",
     build_file_content = """exports_files(["uv"])""",
-    sha256 = "f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9",
+    sha256 = "7102a7a85acbd33cd847451ead0b1e955ce28029e17ddb6bcc2bbc35f8fa2595",
     strip_prefix = "uv-x86_64-unknown-linux-gnu",
     url = "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-x86_64-unknown-linux-gnu.tar.gz",
 )

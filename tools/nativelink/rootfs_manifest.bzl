@@ -1,5 +1,5 @@
 """A `buck2 run` target that regenerates the rootfs.manifest golden in the
-source tree after a re-pin.
+source tree for a re-pin.
 """
 
 def _rootfs_manifest_update_impl(ctx: AnalysisContext) -> list[Provider]:

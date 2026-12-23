@@ -62,9 +62,13 @@ Tests must never mutate global process state.
 In particular, never call `std::env::set_var` in tests — it is unsound in multithreaded programs (Rust 2024 marks it `unsafe`) and causes flaky failures when tests run in parallel.
 If code reads environment variables, refactor it to accept the value as a parameter so tests can pass it directly.
 
-Every feature or fix lands test-first: write a test, run it and confirm it fails for the right reason, implement the change, then confirm it passes.
-This applies to every kind of test — `bazel test` targets, shell test assertions, integration checks, and manual `bazel run` verification steps.
-Skipping straight to implementation means neither the test nor the implementation has been verified to do its job.
+Every feature or fix is proven test-first: observe the failure and confirm it is for the right reason, implement the change, then observe the failure gone.
+The observation can be a test target, a shell test assertion, an integration check, or a manual run of the binary.
+Skipping straight to implementation means neither the proof nor the implementation has been verified to do its job.
+
+Proving a change and keeping a test are separate decisions.
+A test stays in the tree when it observes the behaviour itself and what it would catch is worth more than carrying it.
+A check of something that only stands in for the behaviour is not kept, and a change whose regression would be loud and cheap to fix can rest on the observed run.
 
 If a piece of code is hard to test, the answer is to make it testable, not to skip the test.
 External services are mockable (wiremock, in-process servers, custom URLs).

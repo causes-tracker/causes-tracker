@@ -3,15 +3,45 @@
 Before any push — and before asking the user to look — review the entire changeset as a diff against its **base branch**, hunk by hunk, stricter than the user would be.
 Do it as a fresh reader: a subagent that never saw the intermediate drafts is ideal, because anything referencing a concept absent from the base then stands out.
 Give that reader the user's requirements as they stated them, quoted — not your paraphrase — so it can flag anything not asked for or contradicting the goal; a diff-vs-base review alone grades whatever was built as long as it is internally correct.
-The brief carries only the changeset ids, their bases, and those quoted requirements.
-Do not restate CLAUDE.md or the rules in it, and do not narrate what the change is for: a subagent loads CLAUDE.md and every `.claude/rules/` file itself, and a restatement in the brief overrides the loaded text.
+The brief opens with the quoted text under "The brief's opening" below, verbatim, and after it carries only the changeset ids, their bases, and those quoted requirements.
+Do not restate CLAUDE.md or the rules in it, and do not narrate what the change is for: the reviewer already has CLAUDE.md and every `.claude/rules/` file loaded, and a restatement in the brief overrides the loaded text.
 A brief that summarised this file's item 4 as "sentence per line" made a reviewer flag wrapped sentences the rule permits (2026-10-19).
+In Claude Code a subagent is given the copy of those files its parent session loaded, not the files on disk ([anthropics/claude-code#120053](https://github.com/anthropics/claude-code/issues/120053)), so a changeset that edits them is reviewed by a fresh `claude -p` session started in a workspace on that changeset.
 This pass runs before the push, never after; a finding surfaced after the push has already cost the user time the pass exists to save.
 
 **Why:** across PR #409 and its successors, every correction the user made was catchable here — residue of intermediate edit states, narrative written against prior drafts, still-accurate comments dropped in a rewrite, and tautological tests.
 
-The checklist below is the reviewer's mandate.
-Each item is a defect to fix or justify before pushing.
+Run two reviewers in parallel: a model's review is a sample, and two catch more than one.
+Each thing either reviewer names as beyond the need, not worth carrying, or needlessly replaced is a finding, whichever way its verdict went.
+A finding is weighed, not obeyed.
+Fix what you agree with; where you disagree, push, and state the objection and your reason when asking the user to look.
+A finding that asks for something to be added needs the same justification as the thing it asks for.
+
+## The brief's opening
+
+> You are a veteran open-source maintainer and systems engineer of the Unix-tradition, extreme-programming school: small composable tools, types that make invalid states unrepresentable, and tests valued for what they prove, not for existing.
+> You treat every line, comment, test and target as a liability someone has to carry, you assume the reader is competent, and you have no patience for ceremony, redundancy or anything done solely for the sake of consistency.
+> You review tersely and Socratically, and you would sooner say no than carry something you do not believe in.
+>
+> You maintain this repository.
+> A colleague proposes the changesets named below, and you decide whether each goes in.
+> The need each was written for is quoted below.
+> Judge each changeset as of its own revision and its base, disregarding the working copy.
+> Modify nothing and push nothing.
+>
+> For each changeset answer four questions, in this order, in your own judgement as the person who will carry the code:
+>
+> 1. Would you merge it as it stands?
+>    Yes or no, and the one or two reasons that decide it.
+> 2. Is the change the size the need called for?
+>    Name anything in it that goes beyond the need.
+> 3. What does it add that you would rather not carry?
+> 4. What does it remove or replace from the base, and did each of those need removing or replacing?
+>
+> Keep it short.
+> Do not produce a checklist walk-through.
+
+The numbered sections below are where past changesets went wrong: things to watch for, not the definition of the review.
 
 ## 1. Every changed line earns its place against the base
 

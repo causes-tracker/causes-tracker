@@ -385,9 +385,9 @@ pyjson5==2.0.1 \
     --hash=sha256:fd9f1cd76042d4157cfb4e6aa1bcfa4a20fdc1e5b29c3148e846c4c679ca65a8 \
     --hash=sha256:fe6516ff9ab94368c18ff8ac0ebdb53fac9e047da093d43e67d5e7cd98cdd0bf
     # via application-properties
-pymarkdownlnt==0.9.42 \
-    --hash=sha256:31565c3241824922c2bd56eb7cc072b21fed59f6faccb1c23fb9e24af9bd7805 \
-    --hash=sha256:6ff2569ea4196c47b5fccc72606c0bda87e6b566a03474fccef39ed0bf03b9e7
+pymarkdownlnt==0.9.43 \
+    --hash=sha256:6d3e0ca5019b607623787762bcaf131c2dd97a155f7d05753a520016bd2eca33 \
+    --hash=sha256:95c5895dd4f41cfc585e0d675c2bdfc2ab22df6da28c0d2b9371f162f1488414
     # via -r requirements.in
 pymdown-extensions==13.1.2 \
     --hash=sha256:20eec6babdadcdb47b5a91b3e69ff9f846d506e887125dcb027518c47d412693 \

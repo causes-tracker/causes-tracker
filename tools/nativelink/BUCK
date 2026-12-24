@@ -41,7 +41,7 @@ bash_bundle(
     name = "bash",
     crane = "//third_party/crane:crane[crane]",
     exec_compatible_with = ["//platforms:image_build_enabled"],
-    image = "bash:5.3@sha256:7735d3c2e575aa30afc281d80934d6ad89e55920de2d70094c8a6d92197f11d4",
+    image = "bash:5.3@sha256:86e6fc84d9b6aee1501da6eeaf3b5c89b7c3dc2b57de12fa4c642d02f8b66fd1",
 )
 
 cached_http_archive(

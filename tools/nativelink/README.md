@@ -22,8 +22,14 @@ That's deliberate — it's what makes a cached action result trustworthy as "pro
 A looser type like `priority` would still bust the cache on a digest bump (the property is baked into the action's hash client-side, independent of the scheduler's matching mode), but wouldn't stop a mismatched worker from actually executing the request.
 
 The consequence: the worker construction actions (`:busybox`, `:rootfs`, `:layer_build`) are themselves `image_build`-platform actions, so they too request `container-image = <current pin>` and can only run on a worker already advertising that exact digest.
-That's fine for steady state (build normally, worker and pin already agree), but it means a bare `buck2 build //tools/nativelink:layer` done right after bumping the pin can't prove much: NativeLink hasn't been restarted yet, so nothing advertises the new digest, and the construction actions fall back to local execution (`image_build` has `local_enabled = True` for exactly this reason) rather than exercising the remote worker at all.
-Bare local execution also means construction never proves the new rootfs can be built using only tools present in an *already-running* (old) image — that a pin bump doesn't silently start requiring something the current worker doesn't have, i.e. that the image can always bootstrap its own successor.
+That's fine for steady state (build normally, worker and pin already agree).
+
+But when the pin in source changes under a running session, builds fail.
+The running NativeLink still advertises the old digest, so the scheduler refuses every remotely-executed action that misses the cache: `Action cannot be scheduled, no worker can satisfy: 'container-image'`.
+What to do depends on where the new pin came from.
+If it arrived by rebasing onto or checking out a merged bump, run `buck2 kill`: the next command starts NativeLink on the new pin.
+If you are making the bump, keep the session and run step 3 below.
+Restarting instead would get you a build, but it skips the check that matters: the launcher builds the new image on your machine, so nothing shows that the old image can build its successor.
 
 To actually validate a digest bump before committing to it, run the new rootfs's construction *on the still-live old worker*, with the platform's advertised digest deliberately pointed at the old value while the content being built and checked comes from the new pin already in source.
 `platforms/defs.bzl`'s `container_image` supports this via a `-c` override that takes priority over the `pin.bzl`-derived default:

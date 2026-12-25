@@ -24,7 +24,7 @@ l 0755          - bin/blockdev -> busybox
 l 0755          - bin/bootchartd -> busybox
 l 0755          - bin/brctl -> busybox
 l 0755          - bin/bunzip2 -> busybox
-- 0755    1239304 bin/busybox  sha256:899f11dd0dbf8ac0042c67cb7791f6d10c1bf1efd1c5f82dc65047b9729fb583
+- 0755    1239304 bin/busybox  sha256:3d366d1a2e500f188f0fe72e5fa2020db800c3f1654c697e55026c565f642a42
 l 0755          - bin/bzcat -> busybox
 l 0755          - bin/bzip2 -> busybox
 l 0755          - bin/cal -> busybox

@@ -3,4 +3,4 @@
 # platforms/BUCK (so bumping this digest also changes the container-image
 # property baked into every image_build action, invalidating NativeLink's
 # action cache for actions that ran under the old image).
-WORKER_LAYER_DIGEST = "f68d650526f3a4ddfe231e4307015d1c3477cfc3974ac5bb4555b856784395ec"
+WORKER_LAYER_DIGEST = "36679b6b74a929e56504a9772c98f0973223e6b291794e814adeb166b2a5416b"

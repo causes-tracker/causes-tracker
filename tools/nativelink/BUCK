@@ -26,7 +26,7 @@ busybox(
     name = "busybox",
     crane = "//third_party/crane:crane[crane]",
     exec_compatible_with = ["//platforms:image_build_enabled"],
-    image = "busybox:1.38.0-musl@sha256:ea2b9914a16a4ac1981994af97b318f7c7d4db76b580c56177f08bf76f4a0be8",
+    image = "busybox:1.38.0-musl@sha256:d08c8fa1bd2ff48a2e28bab531d5076edf66eed42730a526557206210ebe529c",
 )
 
 cached_check(

@@ -24,10 +24,10 @@ cached_check(
 
 cached_http_archive(
     name = "shellcheck_archive",
-    sha256 = "8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198",
-    size_bytes = 2559196,
+    sha256 = "28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754",
+    size_bytes = 1446328,
     strip_components = 1,
-    urls = ["https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz"],
+    urls = ["https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz"],
 )
 
 tree_tool(

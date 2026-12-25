@@ -1,0 +1,4 @@
+# Renovate's minimumReleaseAge covers the version it proposes, not what cargo
+# resolves when writing Cargo.lock; this makes cargo hold to the same age.
+[registry]
+global-min-publish-age = "7 days"

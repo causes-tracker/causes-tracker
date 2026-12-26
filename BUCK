@@ -15,4 +15,14 @@ export_file(
     visibility = ["PUBLIC"],
 )
 
+export_file(
+    name = "Cargo.toml",
+    visibility = ["//third_party/reindeer:"],
+)
+
+export_file(
+    name = "Cargo.lock",
+    visibility = ["//third_party/reindeer:"],
+)
+
 shellcheck_package()

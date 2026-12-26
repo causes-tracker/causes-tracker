@@ -1,0 +1,42 @@
+load("//tools:defs.bzl", "cached_check", "shellcheck_package")
+load(":defs.bzl", "reindeer_buckify")
+
+# `buck2 run //third_party/reindeer:buckify` rewrites
+# third_party/crates/BUCK from the cargo workspace.
+reindeer_buckify(
+    name = "buckify",
+    config = "reindeer.toml",
+    fixups = glob(["fixups/**"]),
+    lockfile = "//:Cargo.lock",
+    manifest = "//:Cargo.toml",
+    members = [
+        "//lib/rust/api_db:Cargo.toml",
+        "//lib/rust/causes_crypto:Cargo.toml",
+        "//lib/rust/causes_mcp:Cargo.toml",
+        "//lib/rust/causes_proto:Cargo.toml",
+        "//lib/rust/causes_session:Cargo.toml",
+        "//lib/rust/db_aws:Cargo.toml",
+        "//lib/rust/db_connect:Cargo.toml",
+        "//lib/rust/db_pool:Cargo.toml",
+        "//lib/rust/proto_ext:Cargo.toml",
+        "//services/causes_api:Cargo.toml",
+        "//services/causes_cli:Cargo.toml",
+        "//tools/ci_health:Cargo.toml",
+        "//tools/proto-gen:Cargo.toml",
+        "//tools/sqlx-cli:Cargo.toml",
+    ],
+    output = "../crates/BUCK",
+    script = "buckify.sh",
+)
+
+cached_check(
+    name = "buckify_test",
+    exe = "//tools:bash",
+    srcs = [
+        "buckify_test.sh",
+        ":buckify",
+        "crates//:BUCK",
+    ],
+)
+
+shellcheck_package()

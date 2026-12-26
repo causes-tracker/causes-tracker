@@ -6,6 +6,8 @@ name: renovate-sha
 # lockfiles.
 # A bump that changes the worker rootfs also arrives with a stale layer
 # digest and manifest; those are re-pinned the same way.
+# A cargo bump arrives with a stale third_party/crates/BUCK, which is
+# regenerated.
 #
 # The push uses AUTO_QUEUE_TOKEN (not the default GITHUB_TOKEN) because
 # pushes performed with GITHUB_TOKEN do not create new workflow runs,
@@ -21,6 +23,9 @@ on:
       - tools/nativelink/install.sh
       - "**/BUCK"
       - MODULE.bazel
+      - Cargo.lock
+      - Cargo.toml
+      - "**/Cargo.toml"
 permissions:
   contents: write
 # Shared with renovate-lockfile: fixers on the same branch run one at a
@@ -53,11 +58,13 @@ jobs:
       # Each changed BUCK's or MODULE.bazel's archive pins: only a URL that
       # changed vs master is re-fetched, so an unchanged pin keeps its
       # first-seen checksum.
+      # The crate graph's pins are Cargo.lock's, written by its generation.
       - name: Recompute archive sha256 pins
         run: |
           git fetch -q --depth=1 origin master
           # Capture separately so a git failure aborts (a pipe to while would exit 0).
-          changed="$(git diff --name-only FETCH_HEAD -- ':(glob)**/BUCK' MODULE.bazel)"
+          changed="$(git diff --name-only FETCH_HEAD -- \
+            ':(glob)**/BUCK' MODULE.bazel ':(exclude)third_party/crates/BUCK')"
           while IFS= read -r pinfile; do
             [ -n "$pinfile" ] || continue
             base="$(mktemp)"
@@ -90,6 +97,25 @@ jobs:
         run: |
           buck2-bin run --local-only //tools/nativelink:rootfs_manifest_update
           buck2-bin run --local-only //tools/nativelink:pin_update
+      # The generation runs on the worker.
+      # The launcher starts one only when no daemon is running, so the
+      # daemon the re-pin ran under is stopped first.
+      - name: Install NativeLink
+        run: sudo bash tools/nativelink/install.sh /usr/local/bin
+      - name: Install crun
+        run: sudo bash tools/crun/install.sh /usr/local/bin
+      - name: Allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Configure NativeLink BuildBuddy overlay
+        env:
+          BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_ORG_API_KEY }}
+        run: |
+          sed "s/YOUR_KEY_HERE/${BUILDBUDDY_API_KEY}/" \
+            tools/nativelink/config-bb.json5.template > .nativelink.json5
+      - name: Regenerate the crate graph
+        run: |
+          buck2-bin kill
+          buck2 run //third_party/reindeer:buckify
       - name: Push fix if the pins changed
         run: |
           rc=0

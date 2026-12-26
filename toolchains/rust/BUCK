@@ -74,7 +74,11 @@ musl_shims(
     ],
     dist = ":sysroot",
     runtime = "@root//third_party/musl:musl_runtime",
-    visibility = ["//:"],
+    visibility = [
+        "//:",
+        "crates//:",
+        "@root//third_party/reindeer:",
+    ],
 )
 
 cached_check(
@@ -96,6 +100,7 @@ musl_shims(
     visibility = [
         "//:",
         "//rust/check:",
+        "crates//:",
     ],
 )
 

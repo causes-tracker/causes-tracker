@@ -133,6 +133,8 @@ pinned_file = rule(
 # action, so its output can be read from the cache but never repopulates it.
 # The tree is a pure function of the sha256-pinned archive, so publishing it
 # is safe, and a warm cache serves the tree without contacting the origin.
+# The tree carries the target's name, as the prelude's http_archive's does;
+# the crate_root paths reindeer writes start with it.
 def _cached_http_archive_impl(ctx: AnalysisContext) -> list[Provider]:
     archive = ctx.actions.declare_output("archive")
     ctx.actions.download_file(
@@ -141,7 +143,7 @@ def _cached_http_archive_impl(ctx: AnalysisContext) -> list[Provider]:
         sha256 = ctx.attrs.sha256,
         size_bytes = ctx.attrs.size_bytes,
     )
-    out = ctx.actions.declare_output("out", dir = True)
+    out = ctx.actions.declare_output(ctx.label.name, dir = True)
     if ctx.attrs.decompressor:
         # The worker's tar has no zstd support and its xz decoder caps the
         # dictionary at 64 MiB; such archives decompress through the pinned
@@ -157,7 +159,8 @@ def _cached_http_archive_impl(ctx: AnalysisContext) -> list[Provider]:
         tool_args = []
         arg_prefix = 'set -eu; archive="$1"; out="$2"; shift 2'
 
-    if ctx.attrs.paths:
+    paths = ctx.attrs.paths + ([ctx.attrs.strip_prefix] if ctx.attrs.strip_prefix else [])
+    if paths:
         # tar's own path-selection argument is broken for directory
         # entries on the platforms this runs on: it extracts them fine but
         # still reports "not found" and exits nonzero. Extract everything
@@ -177,7 +180,7 @@ def _cached_http_archive_impl(ctx: AnalysisContext) -> list[Provider]:
                  extract.format(dest = "$out") + \
                  ' --strip-components={} "$@"'.format(ctx.attrs.strip_components)
 
-    cmd = cmd_args(*(["/bin/sh", "-c", script, "unpack"] + tool_args + [archive, out.as_output()] + ctx.attrs.paths))
+    cmd = cmd_args(*(["/bin/sh", "-c", script, "unpack"] + tool_args + [archive, out.as_output()] + paths))
     ctx.actions.run(
         cmd,
         category = "cached_http_archive",
@@ -201,6 +204,9 @@ cached_http_archive = rule(
         # HEAD to the origin, so a cached blob is served without contacting it.
         "size_bytes": attrs.int(),
         "strip_components": attrs.int(default = 0),
+        # The prelude http_archive's spelling of a single path, as reindeer
+        # writes it.
+        "strip_prefix": attrs.option(attrs.string(), default = None),
         "sub_targets": attrs.list(attrs.string(), default = []),
         "urls": attrs.list(attrs.string()),
     },

@@ -149,6 +149,10 @@ def buildscript_run(name, buildscript_rule, env = {}, **kwargs):
     prelude_buildscript_run(
         name = name,
         buildscript_rule = ":" + launcher,
-        env = env | {"PATH": "$(location toolchains//rust:bash_shims)/bin:/bin"},
+        env = env | {
+            # cargo's variable for the cc crate, at rustc's default level.
+            "OPT_LEVEL": "0",
+            "PATH": "$(location toolchains//rust:bash_shims)/bin:/bin",
+        },
         **kwargs
     )

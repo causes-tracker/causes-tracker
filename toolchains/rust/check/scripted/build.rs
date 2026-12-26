@@ -14,16 +14,18 @@ fn main() {
     // Build scripts run the C compiler from directories under OUT_DIR.
     let build_dir = Path::new(&out_dir).join("build");
     fs::create_dir(&build_dir).expect("OUT_DIR is writable");
+    // An assembly file is two jobs, each a child process of the compiler.
+    fs::write(build_dir.join("empty.S"), "").expect("OUT_DIR is writable");
     let cc = env::var("CC").expect("CC is set");
-    let cc_version = Command::new(cc)
-        .arg("--version")
+    let assembled = Command::new(cc)
+        .args(["-c", "empty.S", "-o", "empty.o"])
         .current_dir(&build_dir)
         .output()
         .expect("cc runs");
     assert!(
-        cc_version.status.success(),
-        "cc --version failed: {}",
-        String::from_utf8_lossy(&cc_version.stderr)
+        assembled.status.success(),
+        "cc failed to assemble: {}",
+        String::from_utf8_lossy(&assembled.stderr)
     );
     fs::write(
         Path::new(&out_dir).join("version.rs"),

@@ -77,9 +77,12 @@ def _musl_rust_toolchain_impl(ctx: AnalysisContext) -> list[Provider]:
             default_edition = ctx.attrs.default_edition,
             nightly_features = False,
             panic_runtime = PanicRuntime("unwind"),
-            # Static links take crt, libc and unwind from the sysroot's
-            # self-contained directory.
-            rustc_flags = ["-Clink-self-contained=yes"],
+            rustc_flags = [
+                # Static links take crt, libc and unwind from the sysroot's
+                # self-contained directory.
+                "-Clink-self-contained=yes",
+                "-Copt-level={}".format(ctx.attrs.opt_level),
+            ],
             rustc_target_triple = ctx.attrs.sysroot[RustSysrootInfo].target,
             rustdoc = RunInfo(args = rustdoc),
             sysroot_path = ctx.attrs.sysroot[DefaultInfo].default_outputs[0],
@@ -91,6 +94,7 @@ musl_rust_toolchain = rule(
     attrs = {
         "bash_shims": attrs.exec_dep(providers = [DefaultInfo], doc = "musl_shims tree whose bin/bash runs the runtime's bash."),
         "default_edition": attrs.string(),
+        "opt_level": attrs.int(doc = "rustc's optimisation level, which the prelude also gives build scripts as OPT_LEVEL."),
         "rust_tools": attrs.exec_dep(providers = [DefaultInfo], doc = "musl_shims tree whose bin/ runs the sysroot's binaries."),
         "sysroot": attrs.dep(providers = [DefaultInfo, RustSysrootInfo]),
         "wrapper": attrs.default_only(attrs.source(default = "//rust:rustc_wrapper")),

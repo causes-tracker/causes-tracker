@@ -46,7 +46,6 @@ repo="$work/repo"
 mkdir -p "$repo/tools/nativelink" "$repo/tools/crun" \
 	"$repo/third_party/crane" "$repo/third_party/python" \
 	"$repo/third_party/musl" "$repo/toolchains/rust" \
-	"$repo/tools/reindeer" \
 	"$repo/.devcontainer"
 cp "$renovate_json" "$repo/renovate.json"
 sed 's/^NATIVELINK_VERSION=.*/NATIVELINK_VERSION=1.5.0/' \
@@ -96,16 +95,6 @@ cached_http_archive(
     size_bytes = 1,
     strip_components = 2,
     urls = ["https://static.rust-lang.org/dist/rustc-1.93.0-x86_64-unknown-linux-musl.tar.xz"],
-)
-EOF
-# A v-prefixed date tag whose asset filename carries no version.
-cat >"$repo/tools/reindeer/BUCK" <<'EOF'
-downloaded_tool(
-    name = "reindeer",
-    out = "reindeer",
-    sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
-    size_bytes = 1,
-    url = "https://github.com/facebookincubator/reindeer/releases/download/v2024.04.01.00/reindeer-x86_64-unknown-linux-musl.zst",
 )
 EOF
 # A MODULE.bazel pin absent from every BUCK file, so the MODULE.bazel
@@ -216,7 +205,6 @@ update_proposed() {
 for dep in TraceMachina/nativelink containers/crun astral-sh/uv \
 	google/go-containerregistry busybox tzdata libstdc++ libcom_err opentofu/opentofu \
 	python/cpython astral-sh/python-build-standalone rust-lang/rust \
-	facebookincubator/reindeer \
 	ghcr.io/devcontainers/features/docker-outside-of-docker \
 	ghcr.io/devcontainers/features/github-cli \
 	ghcr.io/devcontainers/features/node; do
@@ -271,25 +259,6 @@ elif [[ "$otf_cv" =~ ^[0-9] ]]; then
 	echo "PASS: opentofu currentValue ${otf_cv} is the bare version"
 else
 	echo "FAIL: opentofu currentValue ${otf_cv} keeps a prefix; the filename won't rewrite"
-	fail=1
-fi
-
-# reindeer's URL carries the version once, as `download/v<version>`; a
-# newValue that kept the tag's v would rewrite it to `download/vv<version>`.
-reindeer_new_value() {
-	awk -v dep="\"depName\": \"facebookincubator/reindeer\"" '
-		/"depName": "/ { cur = (index($0, dep) > 0) }
-		cur && /"newValue"/ { print; exit }
-	' "$log" | grep -oE '"[^"]+"' | tail -1 | tr -d '"'
-}
-reindeer_nv="$(reindeer_new_value)"
-if [[ -z "$reindeer_nv" ]]; then
-	echo "FAIL: no newValue found for facebookincubator/reindeer to check"
-	fail=1
-elif [[ "$reindeer_nv" =~ ^[0-9] ]]; then
-	echo "PASS: reindeer newValue ${reindeer_nv} is the bare version"
-else
-	echo "FAIL: reindeer newValue ${reindeer_nv} keeps the tag's prefix; the URL would not resolve"
 	fail=1
 fi
 

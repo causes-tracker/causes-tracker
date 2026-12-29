@@ -122,7 +122,7 @@ http_archive(
 http_archive(
     name = "opentofu_linux_amd64",
     build_file_content = """exports_files(["tofu"])""",
-    sha256 = "8b3aaaedb04ee0744419d9af85b19f86f7c2e9573c1624bb6cadd3d7ed4634db",
+    sha256 = "fd5382d25a14f19fd03c6190407bd1e940492b81cbf72c00a6d0743a0eba7068",
     url = "https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_linux_amd64.zip",
 )
 

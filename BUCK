@@ -1,3 +1,4 @@
+load("//third_party/crate_graph:defs.bzl", "crate_graph")
 load("//tools:defs.bzl", "shellcheck_package")
 
 export_file(
@@ -13,6 +14,33 @@ export_file(
     mode = "reference",
     src = ".shellcheckrc",
     visibility = ["PUBLIC"],
+)
+
+# `buck2 run //:crate_graph` rewrites third_party/crates/BUCK from the cargo
+# workspace.
+# `members` is Cargo.toml's.
+crate_graph(
+    name = "crate_graph",
+    lockfile = "Cargo.lock",
+    manifest = "Cargo.toml",
+    members = [
+        "//lib/rust/api_db:Cargo.toml",
+        "//lib/rust/causes_crypto:Cargo.toml",
+        "//lib/rust/causes_mcp:Cargo.toml",
+        "//lib/rust/causes_proto:Cargo.toml",
+        "//lib/rust/causes_session:Cargo.toml",
+        "//lib/rust/db_aws:Cargo.toml",
+        "//lib/rust/db_connect:Cargo.toml",
+        "//lib/rust/db_pool:Cargo.toml",
+        "//lib/rust/proto_ext:Cargo.toml",
+        "//services/causes_api:Cargo.toml",
+        "//services/causes_cli:Cargo.toml",
+        "//tools/ci_health:Cargo.toml",
+        "//tools/proto-gen:Cargo.toml",
+        "//tools/sqlx-cli:Cargo.toml",
+    ],
+    overrides = "third_party/crate_overrides.toml",
+    visibility = ["//third_party/crate_graph:"],
 )
 
 shellcheck_package()

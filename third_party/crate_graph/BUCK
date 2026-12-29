@@ -1,0 +1,32 @@
+load("//tools:defs.bzl", "cached_check", "shellcheck_package")
+
+export_file(
+    name = "generate.py",
+    visibility = ["//:"],
+)
+
+export_file(
+    name = "generate.sh",
+    visibility = ["//:"],
+)
+
+cached_check(
+    name = "generate_test",
+    exe = "//third_party/python:py",
+    srcs = [
+        "generate_test.py",
+        "generate.py",
+    ],
+)
+
+cached_check(
+    name = "stale_test",
+    exe = "//tools:bash",
+    srcs = [
+        "stale_test.sh",
+        "//:crate_graph",
+        "crates//:BUCK",
+    ],
+)
+
+shellcheck_package()

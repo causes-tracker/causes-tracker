@@ -1,0 +1,12 @@
+# Where a crate's build script is run differently from cargo.
+
+# The script republishes aws-lc-sys's DEP_ variables to dependent build
+# scripts, and fails without them; buck2 passes none and nothing reads them.
+# Its other output is two cfgs for the crate's own tests, set by the
+# `dev-tests-only` feature or an AWS_LC_RS_ variable.
+[build_script.aws-lc-rs]
+run = false
+
+# The script reads the crate's manifest through `cargo metadata`.
+[build_script.octocrab.env]
+CARGO = "$(location toolchains//rust:rust_tools)/bin/cargo"

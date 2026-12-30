@@ -149,8 +149,8 @@ impl<E> QueryAccess for DbPool<E> {
 mod tests {
     use super::*;
 
-    #[test]
-    fn from_pool_attaches_state_without_refresher() {
+    #[tokio::test]
+    async fn from_pool_attaches_state_without_refresher() {
         // Sentinel pool — never connected — proves the construction path.
         let pool = sqlx::postgres::PgPool::connect_lazy("postgresql://invalid")
             .expect("lazy connect builds options");

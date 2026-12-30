@@ -77,6 +77,8 @@ def _musl_rust_toolchain_impl(ctx: AnalysisContext) -> list[Provider]:
             default_edition = ctx.attrs.default_edition,
             nightly_features = False,
             panic_runtime = PanicRuntime("unwind"),
+            # The provider's own default is a tuple, which the rules reject.
+            rustc_coverage_flags = ["-Cinstrument-coverage"],
             rustc_flags = [
                 # Static links take crt, libc and unwind from the sysroot's
                 # self-contained directory.

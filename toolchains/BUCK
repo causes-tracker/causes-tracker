@@ -1,4 +1,6 @@
+load("@prelude//tests:test_toolchain.bzl", "noop_test_toolchain")
 load("@prelude//toolchains:python.bzl", "python_bootstrap_toolchain")
+load("@prelude//toolchains:remote_test_execution.bzl", "remote_test_execution_toolchain")
 load("//cxx:defs.bzl", "clang_cxx_toolchain")
 load("//rust:defs.bzl", "musl_rust_toolchain")
 
@@ -50,4 +52,15 @@ python_bootstrap_toolchain(
     name = "python_bootstrap",
     interpreter = "@root//third_party/python:py",
     visibility = ["@prelude//..."],
+)
+
+# rust_test has to be given these two; they only matter to `buck2 test`.
+noop_test_toolchain(
+    name = "test",
+    visibility = ["//rust/check:"],
+)
+
+remote_test_execution_toolchain(
+    name = "remote_test_execution",
+    visibility = ["//rust/check:"],
 )

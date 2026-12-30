@@ -45,6 +45,28 @@ cached_check(
     ],
 )
 
+# A crate whose test is measured for coverage.
+rust_test(
+    name = "covered",
+    srcs = glob(["covered/*.rs"]),
+    coverage = True,
+    _rust_toolchain = "toolchains//:rust_dev",
+)
+
+cached_check(
+    name = "coverage_check_test",
+    exe = "@root//tools:bash",
+    srcs = [
+        "coverage_check_test.sh",
+        "//rust:bash_shims",
+        "//rust:coverage_check",
+        "//rust:rust_tools",
+        ":covered",
+        "covered/barely.rs",
+        "covered/lib.rs",
+    ],
+)
+
 # A crate whose build script runs rustc and the C compiler.
 rust_binary(
     name = "scripted-build-script-build",

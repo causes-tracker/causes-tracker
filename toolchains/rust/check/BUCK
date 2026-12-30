@@ -1,38 +1,40 @@
 load("@root//tools:defs.bzl", "cached_check", "shellcheck_package")
-load("//rust:defs.bzl", "buildscript_run")
+load("//rust:defs.bzl", "build_script_run", "rust_binary", "rust_library")
 
-# The toolchains' proof: a binary linking a library, with a proc macro expanding
-# in its source, run on the worker.
+# The rules' proof: a binary linking a library, with a proc macro expanding in
+# its source, run on the worker.
 rust_library(
     name = "greet",
     srcs = ["greet.rs"],
+    crate = "greet",
+    crate_root = "greet.rs",
 )
 
 rust_library(
     name = "answer",
     srcs = ["answer.rs"],
+    crate = "answer",
+    crate_root = "answer.rs",
     proc_macro = True,
 )
 
 rust_binary(
     name = "hello",
     srcs = ["hello.rs"],
-    deps = [
-        ":answer",
-        ":greet",
-    ],
+    crate = "hello",
+    crate_root = "hello.rs",
+    proc_macros = [":answer"],
+    deps = [":greet"],
 )
 
-# Its libraries are built by the default toolchain.
 rust_binary(
     name = "hello_dev",
     srcs = ["hello.rs"],
+    crate = "hello",
     crate_root = "hello.rs",
-    _rust_toolchain = "toolchains//:rust_dev",
-    deps = [
-        ":answer",
-        ":greet",
-    ],
+    opt_level = 0,
+    proc_macros = [":answer"],
+    deps = [":greet"],
 )
 
 cached_check(
@@ -49,22 +51,22 @@ cached_check(
 rust_binary(
     name = "scripted-build-script-build",
     srcs = ["scripted/build.rs"],
+    crate = "build_script_build",
     crate_root = "scripted/build.rs",
 )
 
-buildscript_run(
+build_script_run(
     name = "scripted-build-script-run",
-    buildscript_rule = ":scripted-build-script-build",
-    local_manifest_dir = "scripted",
-    package_name = "scripted",
-    version = "0.0.0",
+    srcs = glob(["scripted/*.rs"]),
+    build_script = ":scripted-build-script-build",
 )
 
 rust_binary(
     name = "scripted",
     srcs = ["scripted/main.rs"],
+    build_script = ":scripted-build-script-run",
+    crate = "scripted",
     crate_root = "scripted/main.rs",
-    env = {"OUT_DIR": "$(location :scripted-build-script-run[out_dir])"},
 )
 
 cached_check(

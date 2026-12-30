@@ -180,7 +180,7 @@ export_file(
 musl_link_libs(
     name = "link_libs",
     runtime = ":musl_runtime",
-    visibility = ["@toolchains//:"],
+    visibility = ["@toolchains//rust:"],
 )
 
 cached_check(

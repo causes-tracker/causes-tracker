@@ -49,12 +49,22 @@ cached_http_archive(
     urls = ["https://static.rust-lang.org/dist/cargo-1.100.1-x86_64-unknown-linux-musl.tar.xz"],
 )
 
+cached_http_archive(
+    name = "rustfmt",
+    decompressor = "@root//third_party/xz:xz",
+    sha256 = "ca5c8892d0c948ceb9a2a6a120358affe6893ddaa873f0769f74ea47a94a5942",
+    size_bytes = 2941872,
+    strip_components = 2,
+    urls = ["https://static.rust-lang.org/dist/rustfmt-1.100.1-x86_64-unknown-linux-musl.tar.xz"],
+)
+
 rust_sysroot(
     name = "sysroot",
     cargo = ":cargo",
     clippy = ":clippy",
     llvm_tools = ":llvm_tools",
     rustc = ":rustc",
+    rustfmt = ":rustfmt",
     std = ":rust_std",
 )
 
@@ -66,6 +76,7 @@ musl_shims(
         "ld.lld",
         "llvm-ar",
         "rustc",
+        "rustfmt",
     ],
     dist = ":sysroot",
     runtime = "@root//third_party/musl:musl_runtime",
@@ -88,9 +99,11 @@ rust_toolchain(
     name = "toolchain",
     clang = "@root//third_party/clang:tree",
     clang_tools = "@root//third_party/clang:clang_tools",
+    clippy_toml = "@root//:clippy_toml",
     link_libs = "@root//third_party/musl:link_libs",
     rust_tools = ":rust_tools",
     rustc_sh = "rustc.sh",
+    rustfmt_toml = "@root//:rustfmt_toml",
     sysroot = ":sysroot",
     visibility = ["PUBLIC"],
 )

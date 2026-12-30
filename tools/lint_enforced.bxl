@@ -1,0 +1,17 @@
+# Building a crate must fail on what clippy only warns of, whichever rule
+# builds it, and on what rustfmt would change.
+
+_CLIPPY = "use of a disallowed method `sqlx::query`"
+_FINDINGS = {
+    "probes//:clippy_finding": _CLIPPY,
+    "probes//:clippy_finding_test": _CLIPPY,
+    "probes//:rustfmt_finding": "+pub fn finding() {}",
+}
+
+def lint_enforced(ctx):
+    problems = []
+    for target, finding in _FINDINGS.items():
+        failures = [f for result in ctx.build(target).values() for f in result.failures()]
+        if not any([finding in f for f in failures]):
+            problems.append("{} did not fail with: {}".format(target, finding))
+    return problems

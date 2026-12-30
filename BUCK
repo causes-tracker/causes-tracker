@@ -16,6 +16,20 @@ export_file(
     visibility = ["PUBLIC"],
 )
 
+export_file(
+    name = "clippy_toml",
+    # Reference mode keeps the source path, which clippy searches for it.
+    mode = "reference",
+    src = ".clippy.toml",
+    visibility = ["@toolchains//rust:"],
+)
+
+export_file(
+    name = "rustfmt_toml",
+    src = "rustfmt.toml",
+    visibility = ["@toolchains//rust:"],
+)
+
 # `buck2 run //:crate_graph` rewrites third_party/crates/BUCK from the cargo
 # workspace.
 # `members` is Cargo.toml's.

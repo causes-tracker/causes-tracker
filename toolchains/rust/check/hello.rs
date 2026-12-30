@@ -1,5 +1,10 @@
-//! Prints the greeting and the proc macro's expansion.
+//! Prints the greeting, the proc macro's expansion and whether debug assertions are on.
 
 fn main() {
-    println!("{} {}", greet::greeting(), answer::answer!());
+    println!(
+        "{} {} debug_assertions={}",
+        greet::greeting(),
+        answer::answer!(),
+        cfg!(debug_assertions)
+    );
 }

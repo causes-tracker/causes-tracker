@@ -22,7 +22,7 @@ musl_rust_toolchain(
     name = "rust",
     bash_shims = "//rust:bash_shims",
     default_edition = "2024",
-    opt_level = 0,
+    opt_level = 3,
     rust_tools = "//rust:rust_tools",
     sysroot = "//rust:sysroot",
     visibility = [
@@ -30,6 +30,18 @@ musl_rust_toolchain(
         "@prelude//rust/tools:",
         "crates//:",
     ],
+)
+
+# Unoptimised, with debug assertions and overflow checks on.
+# A target built for development names it as its _rust_toolchain.
+musl_rust_toolchain(
+    name = "rust_dev",
+    bash_shims = "//rust:bash_shims",
+    default_edition = "2024",
+    opt_level = 0,
+    rust_tools = "//rust:rust_tools",
+    sysroot = "//rust:sysroot",
+    visibility = ["//rust/check:"],
 )
 
 # The interpreter for the prelude's python_bootstrap_binary tools, which the

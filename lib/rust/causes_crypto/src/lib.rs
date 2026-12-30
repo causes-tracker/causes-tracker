@@ -14,3 +14,15 @@ pub fn install_default_provider() {
         let _ = rustls::crypto::ring::default_provider().install_default();
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use rustls::crypto::CryptoProvider;
+
+    #[test]
+    fn installs_a_default_provider() {
+        assert!(CryptoProvider::get_default().is_none());
+        super::install_default_provider();
+        assert!(CryptoProvider::get_default().is_some());
+    }
+}

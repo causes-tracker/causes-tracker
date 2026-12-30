@@ -1,4 +1,4 @@
-load("//build:rust.bzl", "rust_library")
+load("//build:rust.bzl", "rust_library", "rust_test")
 load("//tools/lint:format_check.bzl", "format_srcs")
 
 rust_library(
@@ -11,6 +11,11 @@ rust_library(
         "@crates//:tokio",
         "@crates//:tracing",
     ],
+)
+
+rust_test(
+    name = "db_pool_test",
+    crate = ":db_pool",
 )
 
 format_srcs()

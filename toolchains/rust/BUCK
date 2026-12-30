@@ -67,7 +67,9 @@ musl_shims(
         "clippy-driver",
         "ld.lld",
         "llvm-ar",
+        "llvm-cov",
         "llvm-objcopy",
+        "llvm-profdata",
         "llvm-strip",
         "rustc",
         "rustdoc",
@@ -76,6 +78,7 @@ musl_shims(
     runtime = "@root//third_party/musl:musl_runtime",
     visibility = [
         "//:",
+        "//rust/check:",
         "crates//:",
         "@root//:",
     ],
@@ -117,6 +120,12 @@ cached_check(
         "rustc_wrapper_test.sh",
         ":rustc_wrapper",
     ],
+)
+
+export_file(
+    name = "coverage_check",
+    src = "coverage_check.sh",
+    visibility = ["//rust/check:"],
 )
 
 shellcheck_package()

@@ -23,12 +23,25 @@ rust_binary(
     ],
 )
 
+# Its libraries are built by the default toolchain.
+rust_binary(
+    name = "hello_dev",
+    srcs = ["hello.rs"],
+    crate_root = "hello.rs",
+    _rust_toolchain = "toolchains//:rust_dev",
+    deps = [
+        ":answer",
+        ":greet",
+    ],
+)
+
 cached_check(
     name = "hello_test",
     exe = "@root//tools:bash",
     srcs = [
         "hello_test.sh",
         ":hello",
+        ":hello_dev",
     ],
 )
 

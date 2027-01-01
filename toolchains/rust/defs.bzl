@@ -1,17 +1,11 @@
-# A Rust toolchain from the musl dists.
-# rustc links the musl loader, so it runs on the from-scratch worker through
-# the staged runtime like the other prebuilt musl binaries, under
-# rustc_wrapper.sh, which lands its outputs on their declared paths.
-# The prelude's rust rules build a clippy wrapper for every crate and fail
-# analysis when clippy_driver is None.
+# Rust crates, each compiled by one rustc.
+# The outputs run on the musl worker: binaries are static, and proc macros link
+# the runtime that rustc itself runs on.
 
-load("@prelude//rust:cargo_buildscript.bzl", prelude_buildscript_run = "buildscript_run")
-load("@prelude//rust:rust_toolchain.bzl", "PanicRuntime", "RustToolchainInfo")
+_TARGET = "x86_64-unknown-linux-musl"
 
-# target: the rustc target triple the sysroot holds std for.
-RustSysrootInfo = provider(fields = {
-    "target": provider_field(str),
-})
+# The loader scripts that start clang and lld run dirname.
+_PATH = "/bin"
 
 # The rustc component tree with the std component's lib/rustlib/<target>/lib
 # laid over it, where rustc looks for core, alloc and std, and the cargo,
@@ -20,7 +14,7 @@ RustSysrootInfo = provider(fields = {
 # rust-lld is linked as ld.lld, the name under which lld links ELF.
 def _rust_sysroot_impl(ctx: AnalysisContext) -> list[Provider]:
     out = ctx.actions.declare_output("sysroot", dir = True)
-    rustlib = "lib/rustlib/{}".format(ctx.attrs.target)
+    rustlib = "lib/rustlib/" + _TARGET
     ctx.actions.run(
         cmd_args(
             "/bin/sh",
@@ -40,10 +34,7 @@ def _rust_sysroot_impl(ctx: AnalysisContext) -> list[Provider]:
         category = "rust_sysroot",
         allow_cache_upload = True,
     )
-    return [
-        DefaultInfo(default_output = out),
-        RustSysrootInfo(target = ctx.attrs.target),
-    ]
+    return [DefaultInfo(default_output = out)]
 
 rust_sysroot = rule(
     impl = _rust_sysroot_impl,
@@ -53,106 +44,238 @@ rust_sysroot = rule(
         "llvm_tools": attrs.dep(providers = [DefaultInfo], doc = "The unpacked llvm-tools component."),
         "rustc": attrs.dep(providers = [DefaultInfo], doc = "The unpacked rustc component."),
         "std": attrs.dep(providers = [DefaultInfo], doc = "The unpacked rust-std component."),
-        "target": attrs.string(doc = "rustc target triple, e.g. x86_64-unknown-linux-musl."),
     },
 )
 
-def _musl_rust_toolchain_impl(ctx: AnalysisContext) -> list[Provider]:
-    tools = ctx.attrs.rust_tools[DefaultInfo].default_outputs
-    bash_bin = ctx.attrs.bash_shims[DefaultInfo].default_outputs
-    compiler = cmd_args(
-        "/bin/sh",
-        ctx.attrs.wrapper,
-        cmd_args(bash_bin, format = "{}/bin"),
-        cmd_args(tools, format = "{}/bin/rustc"),
-        hidden = tools + bash_bin,
-    )
-    rustdoc = cmd_args(cmd_args(tools, format = "{}/bin/rustdoc"), hidden = tools)
-    clippy_driver = cmd_args(cmd_args(tools, format = "{}/bin/clippy-driver"), hidden = tools)
+# What the rules below run, and link or read in every crate.
+RustToolchainInfo = provider(fields = {
+    "clang": provider_field(Artifact),
+    "clang_tools": provider_field(Artifact),
+    "link_libs": provider_field(Artifact),
+    "rust_tools": provider_field(Artifact),
+    "rustc_sh": provider_field(Artifact),
+    "sysroot": provider_field(Artifact),
+})
+
+def _rust_toolchain_impl(ctx: AnalysisContext) -> list[Provider]:
+    def output(dep: Dependency) -> Artifact:
+        return dep[DefaultInfo].default_outputs[0]
+
     return [
         DefaultInfo(),
         RustToolchainInfo(
-            clippy_driver = RunInfo(args = clippy_driver),
-            compiler = RunInfo(args = compiler),
-            default_edition = ctx.attrs.default_edition,
-            nightly_features = False,
-            panic_runtime = PanicRuntime("unwind"),
-            rustc_flags = [
-                # Static links take crt, libc and unwind from the sysroot's
-                # self-contained directory.
-                "-Clink-self-contained=yes",
-                "-Copt-level={}".format(ctx.attrs.opt_level),
-            ],
-            rustc_target_triple = ctx.attrs.sysroot[RustSysrootInfo].target,
-            rustdoc = RunInfo(args = rustdoc),
-            sysroot_path = ctx.attrs.sysroot[DefaultInfo].default_outputs[0],
+            clang = output(ctx.attrs.clang),
+            clang_tools = output(ctx.attrs.clang_tools),
+            link_libs = output(ctx.attrs.link_libs),
+            rust_tools = output(ctx.attrs.rust_tools),
+            rustc_sh = ctx.attrs.rustc_sh,
+            sysroot = output(ctx.attrs.sysroot),
         ),
     ]
 
-musl_rust_toolchain = rule(
-    impl = _musl_rust_toolchain_impl,
+rust_toolchain = rule(
+    impl = _rust_toolchain_impl,
     attrs = {
-        "bash_shims": attrs.exec_dep(providers = [DefaultInfo], doc = "musl_shims tree whose bin/bash runs the runtime's bash."),
-        "default_edition": attrs.string(),
-        "opt_level": attrs.int(doc = "rustc's optimisation level, which the prelude also gives build scripts as OPT_LEVEL."),
-        "rust_tools": attrs.exec_dep(providers = [DefaultInfo], doc = "musl_shims tree whose bin/ runs the sysroot's binaries."),
-        "sysroot": attrs.dep(providers = [DefaultInfo, RustSysrootInfo]),
-        "wrapper": attrs.default_only(attrs.source(default = "//rust:rustc_wrapper")),
+        "clang": attrs.dep(providers = [DefaultInfo], doc = "Sysroot that build scripts compile C against."),
+        "clang_tools": attrs.exec_dep(providers = [DefaultInfo], doc = "Tree whose bin/ runs clang."),
+        "link_libs": attrs.dep(providers = [DefaultInfo], doc = "The libc and libgcc_s that proc macros load."),
+        "rust_tools": attrs.exec_dep(providers = [DefaultInfo], doc = "Tree whose bin/ runs the sysroot's binaries."),
+        "rustc_sh": attrs.source(),
+        "sysroot": attrs.dep(providers = [DefaultInfo]),
     },
     is_toolchain_rule = True,
 )
 
-# A build script behind a launcher that makes the relative entries of PATH
-# absolute.
-# The prelude renders PATH relative to the directory the build script starts
-# in, and build scripts run the compiler shims from other directories.
-def _absolute_path_buildscript_impl(ctx: AnalysisContext) -> list[Provider]:
-    launcher = ctx.actions.declare_output("launcher.sh")
-    buildscript = ctx.attrs.buildscript[RunInfo]
-    ctx.actions.write(
-        launcher,
-        [
-            "#!/bin/sh",
-            "set -eu",
-            'absolute=""',
-            "IFS=:",
-            "for dir in $PATH; do",
-            '    case "$dir" in /*) ;; *) dir="$PWD/$dir" ;; esac',
-            '    absolute="${absolute:+$absolute:}$dir"',
-            "done",
-            "unset IFS",
-            'export PATH="$absolute"',
-            cmd_args(buildscript, relative_to = (launcher, 1), format = 'exec "$(dirname "$0")/{}" "$@"'),
-        ],
-        is_executable = True,
-        allow_args = True,
+# A library or proc macro.
+# artifacts: it and every crate beneath it, for rustc to find by name.
+RustCrateInfo = provider(fields = {
+    "artifacts": provider_field(typing.Any),
+    "crate": provider_field(str),
+    "output": provider_field(Artifact),
+})
+
+# out_dir and flags: what the build script wrote, and asked of rustc.
+# links: the file of variables it gives the build scripts of the crates that
+# link it, then out_dir, where they may point.
+BuildScriptInfo = provider(fields = {
+    "flags": provider_field(Artifact),
+    "links": provider_field(cmd_args),
+    "out_dir": provider_field(Artifact),
+})
+
+def _search_dir(crate: Artifact) -> cmd_args:
+    return cmd_args(crate, parent = 1, format = "-Ldependency={}")
+
+_Artifacts = transitive_set(args_projections = {"search": _search_dir})
+
+def _tool(tree: Artifact, name: str) -> cmd_args:
+    return cmd_args(cmd_args(tree, format = "{}/bin/" + name), hidden = tree)
+
+def _manifest_dir(ctx: AnalysisContext):
+    if ctx.attrs.archive:
+        return ctx.attrs.archive[DefaultInfo].default_outputs[0]
+    return cmd_args(ctx.label.path, hidden = ctx.attrs.srcs)
+
+def _compile(ctx: AnalysisContext, out: Artifact, flags: list) -> None:
+    toolchain = ctx.attrs._toolchain[RustToolchainInfo]
+    manifest_dir = _manifest_dir(ctx)
+    if ctx.attrs.archive:
+        root = manifest_dir.project(ctx.attrs.crate_root)
+    else:
+        root = [src for src in ctx.attrs.srcs if src.short_path == ctx.attrs.crate_root][0]
+
+    externs = [(dep[RustCrateInfo].crate, dep) for dep in ctx.attrs.deps + ctx.attrs.proc_macros]
+    externs += ctx.attrs.named_deps.items()
+    artifacts = ctx.actions.tset(_Artifacts, children = [dep[RustCrateInfo].artifacts for _, dep in externs])
+
+    env = ctx.attrs.env | {"CARGO_MANIFEST_DIR": manifest_dir, "PATH": _PATH}
+    script_flags = "-"
+    if ctx.attrs.build_script:
+        script = ctx.attrs.build_script[BuildScriptInfo]
+        env["OUT_DIR"] = script.out_dir
+        script_flags = script.flags
+    ctx.actions.run(
+        cmd_args(
+            "/bin/sh",
+            toolchain.rustc_sh,
+            out.as_output(),
+            script_flags,
+            _tool(toolchain.rust_tools, "rustc"),
+            root,
+            "--crate-name=" + ctx.attrs.crate,
+            "--edition=" + ctx.attrs.edition,
+            "--target=" + _TARGET,
+            cmd_args(toolchain.sysroot, format = "--sysroot={}"),
+            "-Cmetadata={}".format(ctx.label.raw_target()),
+            "-Copt-level={}".format(ctx.attrs.opt_level),
+            # Static links take crt, libc and unwind from the sysroot's
+            # self-contained directory.
+            "-Clink-self-contained=yes",
+            "-Clinker-flavor=ld",
+            cmd_args(_tool(toolchain.rust_tools, "ld.lld"), format = "-Clinker={}"),
+            cmd_args(toolchain.link_libs, format = "-Lnative={}"),
+            ['--cfg=feature="{}"'.format(f) for f in ctx.attrs.features],
+            "--cap-lints=allow" if ctx.attrs.archive else [],
+            [cmd_args("--extern=", name, "=", dep[RustCrateInfo].output, delimiter = "") for name, dep in externs],
+            artifacts.project_as_args("search"),
+            flags,
+        ),
+        env = env,
+        category = "rustc",
+        allow_cache_upload = True,
     )
+
+def _rust_library_impl(ctx: AnalysisContext) -> list[Provider]:
+    if ctx.attrs.proc_macro:
+        out = ctx.actions.declare_output("lib{}.so".format(ctx.attrs.crate))
+        crate_type = ["--crate-type=proc-macro", "--extern=proc_macro"]
+    else:
+        out = ctx.actions.declare_output("lib{}.rlib".format(ctx.attrs.crate))
+        crate_type = ["--crate-type=rlib"]
+    _compile(ctx, out, crate_type + ["--emit=link"])
+
+    # rustc loads a proc macro without the crates it was built from.
+    beneath = [] if ctx.attrs.proc_macro else [
+        dep[RustCrateInfo].artifacts
+        for dep in ctx.attrs.deps + ctx.attrs.proc_macros + ctx.attrs.named_deps.values()
+    ]
     return [
-        DefaultInfo(default_output = launcher),
-        RunInfo(args = cmd_args(launcher, hidden = buildscript)),
+        DefaultInfo(default_output = out),
+        RustCrateInfo(
+            artifacts = ctx.actions.tset(_Artifacts, value = out, children = beneath),
+            crate = ctx.attrs.crate,
+            output = out,
+        ),
     ]
 
-_absolute_path_buildscript = rule(
-    impl = _absolute_path_buildscript_impl,
-    attrs = {
-        "buildscript": attrs.dep(providers = [RunInfo]),
-    },
+def _rust_binary_impl(ctx: AnalysisContext) -> list[Provider]:
+    out = ctx.actions.declare_output(ctx.attrs.crate)
+    crate_type = ["--test"] if ctx.attrs.test else ["--crate-type=bin"]
+    _compile(ctx, out, crate_type + ["--emit=link"])
+    return [
+        DefaultInfo(default_output = out),
+        RunInfo(args = cmd_args(out)),
+    ]
+
+_TOOLCHAIN = attrs.default_only(attrs.toolchain_dep(providers = [RustToolchainInfo], default = "//rust:toolchain"))
+
+_CRATE = {
+    "archive": attrs.option(attrs.dep(providers = [DefaultInfo]), default = None, doc = "Unpacked third-party package holding the source; srcs otherwise."),
+    "build_script": attrs.option(attrs.dep(providers = [BuildScriptInfo]), default = None),
+    "crate": attrs.string(),
+    "crate_root": attrs.string(doc = "Path within the package."),
+    "deps": attrs.list(attrs.dep(providers = [RustCrateInfo]), default = []),
+    "edition": attrs.string(default = "2024"),
+    "env": attrs.dict(attrs.string(), attrs.string(), default = {}),
+    "features": attrs.list(attrs.string(), default = []),
+    "named_deps": attrs.dict(attrs.string(), attrs.dep(providers = [RustCrateInfo]), default = {}, doc = "Dependencies the source calls by another name."),
+    "opt_level": attrs.int(default = 3),
+    "proc_macros": attrs.list(attrs.exec_dep(providers = [RustCrateInfo]), default = []),
+    "srcs": attrs.list(attrs.source(), default = []),
+    "_toolchain": _TOOLCHAIN,
+}
+
+rust_library = rule(
+    impl = _rust_library_impl,
+    attrs = _CRATE | {"proc_macro": attrs.bool(default = False)},
 )
 
-# The prelude's buildscript_run with bash on PATH: the prelude hands a build
-# script rustc and the C compiler as shims whose interpreter is
-# `/usr/bin/env bash`.
-# The staged bash is itself a shell script that needs the worker's /bin.
-def buildscript_run(name, buildscript_rule, env = {}, **kwargs):
-    launcher = name + "-absolute-path"
-    _absolute_path_buildscript(
-        name = launcher,
-        buildscript = buildscript_rule,
-        visibility = [],
+rust_binary = rule(
+    impl = _rust_binary_impl,
+    attrs = _CRATE | {"test": attrs.bool(default = False, doc = "Whether to build the crate's tests.")},
+)
+
+# A package's build script, run as cargo runs it.
+def _build_script_run_impl(ctx: AnalysisContext) -> list[Provider]:
+    out_dir = ctx.actions.declare_output("out_dir", dir = True)
+    flags = ctx.actions.declare_output("flags")
+    links = ctx.actions.declare_output("links")
+    manifest_dir = _manifest_dir(ctx)
+    toolchain = ctx.attrs._toolchain[RustToolchainInfo]
+    ctx.actions.run(
+        cmd_args(
+            ctx.attrs._runner[RunInfo],
+            ctx.attrs.build_script[RunInfo],
+            toolchain.clang,
+            flags.as_output(),
+            links.as_output(),
+            [dep[BuildScriptInfo].links for dep in ctx.attrs.links],
+        ),
+        env = {"CARGO_FEATURE_" + f.upper().replace("-", "_"): "1" for f in ctx.attrs.features} | {
+            "AR": _tool(toolchain.rust_tools, "llvm-ar"),
+            "CARGO_MANIFEST_DIR": manifest_dir,
+            "CC": _tool(toolchain.clang_tools, "clang"),
+            "DEBUG": "false",
+            "HOST": _TARGET,
+            "OPT_LEVEL": "3",
+            "OUT_DIR": out_dir.as_output(),
+            "PATH": _PATH,
+            "PROFILE": "release",
+            "RUSTC": _tool(toolchain.rust_tools, "rustc"),
+            "TARGET": _TARGET,
+        } | ctx.attrs.env,
+        category = "build_script",
+        allow_cache_upload = True,
     )
-    prelude_buildscript_run(
-        name = name,
-        buildscript_rule = ":" + launcher,
-        env = env | {"PATH": "$(location toolchains//rust:bash_shims)/bin:/bin"},
-        **kwargs
-    )
+    return [
+        DefaultInfo(default_outputs = [out_dir, flags]),
+        BuildScriptInfo(
+            flags = flags,
+            links = cmd_args(links, out_dir, hidden = manifest_dir),
+            out_dir = out_dir,
+        ),
+    ]
+
+build_script_run = rule(
+    impl = _build_script_run_impl,
+    attrs = {
+        "archive": attrs.option(attrs.dep(providers = [DefaultInfo]), default = None),
+        "build_script": attrs.exec_dep(providers = [RunInfo]),
+        "env": attrs.dict(attrs.string(), attrs.arg(), default = {}),
+        "features": attrs.list(attrs.string(), default = []),
+        "links": attrs.list(attrs.dep(providers = [BuildScriptInfo]), default = [], doc = "Build scripts of the dependencies that name a library they link."),
+        "srcs": attrs.list(attrs.source(), default = []),
+        "_runner": attrs.default_only(attrs.exec_dep(providers = [RunInfo], default = "//rust:build_script")),
+        "_toolchain": _TOOLCHAIN,
+    },
+)

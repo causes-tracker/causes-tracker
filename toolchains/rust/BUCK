@@ -1,6 +1,6 @@
 load("@root//third_party/musl:defs.bzl", "musl_shims")
 load("@root//tools:defs.bzl", "cached_check", "cached_http_archive", "shellcheck_package")
-load(":defs.bzl", "rust_sysroot")
+load(":defs.bzl", "rust_binary", "rust_sysroot", "rust_toolchain")
 
 # The musl dists; strip_components drops the dist's top directory and the
 # component's own, leaving the component's tree.
@@ -56,8 +56,6 @@ rust_sysroot(
     llvm_tools = ":llvm_tools",
     rustc = ":rustc",
     std = ":rust_std",
-    target = "x86_64-unknown-linux-musl",
-    visibility = ["//:"],
 )
 
 musl_shims(
@@ -67,15 +65,11 @@ musl_shims(
         "clippy-driver",
         "ld.lld",
         "llvm-ar",
-        "llvm-objcopy",
-        "llvm-strip",
         "rustc",
-        "rustdoc",
     ],
     dist = ":sysroot",
     runtime = "@root//third_party/musl:musl_runtime",
     visibility = [
-        "//:",
         "crates//:",
         "@root//:",
     ],
@@ -90,32 +84,40 @@ cached_check(
     ],
 )
 
-# The runtime stages bin/bash itself, so it is also the dist here.
-musl_shims(
-    name = "bash_shims",
-    bins = ["bash"],
-    dist = "@root//third_party/musl:musl_runtime",
-    library_dirs = [],
-    runtime = "@root//third_party/musl:musl_runtime",
-    visibility = [
-        "//:",
-        "//rust/check:",
-        "crates//:",
-    ],
+rust_toolchain(
+    name = "toolchain",
+    clang = "@root//third_party/clang:tree",
+    clang_tools = "@root//third_party/clang:clang_tools",
+    link_libs = "@root//third_party/musl:link_libs",
+    rust_tools = ":rust_tools",
+    rustc_sh = "rustc.sh",
+    sysroot = ":sysroot",
+    visibility = ["PUBLIC"],
 )
 
-export_file(
-    name = "rustc_wrapper",
-    src = "rustc_wrapper.sh",
-    visibility = ["//:"],
+rust_binary(
+    name = "build_script",
+    srcs = ["build_script.rs"],
+    crate = "build_script",
+    crate_root = "build_script.rs",
+    visibility = ["PUBLIC"],
+)
+
+rust_binary(
+    name = "build_script_unit",
+    srcs = ["build_script.rs"],
+    crate = "build_script",
+    crate_root = "build_script.rs",
+    opt_level = 0,
+    test = True,
 )
 
 cached_check(
-    name = "rustc_wrapper_test",
+    name = "build_script_test",
     exe = "@root//tools:bash",
     srcs = [
-        "rustc_wrapper_test.sh",
-        ":rustc_wrapper",
+        "run_test.sh",
+        ":build_script_unit",
     ],
 )
 

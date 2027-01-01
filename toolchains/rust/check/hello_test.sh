@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs hello as each toolchain built it and checks the library's greeting and
-# the proc macro's expansion came through, and that only the development build
+# Runs hello optimised and not and checks the library's greeting and
+# the proc macro's expansion came through, and that only the unoptimised build
 # has debug assertions, which rustc turns on when it does not optimise.
 #
 # Invoked as: hello_test.sh <hello> <hello_dev> <out>

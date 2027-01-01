@@ -1,4 +1,5 @@
-include!(concat!(env!("OUT_DIR"), "/version.rs"));
+#[cfg(scripted)]
+include!(env!("VERSION_RS"));
 
 fn main() {
     println!("built by {RUSTC_VERSION}");

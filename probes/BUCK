@@ -1,5 +1,6 @@
 load("@root//tools:defs.bzl", "shellcheck_check")
-load(":defs.bzl", "undeclared_read")
+load("@toolchains//rust:defs.bzl", "rust_binary", "rust_library")
+load(":defs.bzl", "misformatted", "undeclared_read")
 
 undeclared_read(name = "undeclared_read")
 
@@ -7,3 +8,38 @@ shellcheck_check(
     name = "shellcheck_finding",
     srcs = ["shellcheck_finding.sh"],
 )
+
+# Calls a method that .clippy.toml disallows, which clippy only warns of.
+rust_library(
+    name = "clippy_finding",
+    srcs = ["clippy_finding.rs"],
+    crate = "clippy_finding",
+    crate_root = "clippy_finding.rs",
+    deps = [":sqlx"],
+)
+
+rust_binary(
+    name = "clippy_finding_test",
+    srcs = ["clippy_finding.rs"],
+    crate = "clippy_finding",
+    crate_root = "clippy_finding.rs",
+    test = True,
+    deps = [":sqlx"],
+)
+
+# Stands in for the crate whose methods .clippy.toml disallows.
+rust_library(
+    name = "sqlx",
+    srcs = ["sqlx.rs"],
+    crate = "sqlx",
+    crate_root = "sqlx.rs",
+)
+
+rust_library(
+    name = "rustfmt_finding",
+    srcs = [":misformatted"],
+    crate = "rustfmt_finding",
+    crate_root = "misformatted.rs",
+)
+
+misformatted(name = "misformatted")

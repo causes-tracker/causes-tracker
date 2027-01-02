@@ -3,10 +3,11 @@
 #
 # Usage: buck2 bxl //tools/checks.bxl:check
 
+load("//tools/lint_enforced.bxl", "lint_enforced")
 load("//tools/shellcheck_complete.bxl", "shellcheck_complete")
 
 def _impl(ctx):
-    problems = shellcheck_complete(ctx)
+    problems = lint_enforced(ctx) + shellcheck_complete(ctx)
     if problems:
         fail("\n".join(problems))
 

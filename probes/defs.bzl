@@ -13,3 +13,9 @@ def _undeclared_read_impl(ctx: AnalysisContext) -> list[Provider]:
     return [DefaultInfo(default_output = out)]
 
 undeclared_read = rule(impl = _undeclared_read_impl, attrs = {})
+
+# Written by an action because `bazel run //:format` would fix it in the tree.
+def _misformatted_impl(ctx: AnalysisContext) -> list[Provider]:
+    return [DefaultInfo(default_output = ctx.actions.write("misformatted.rs", "pub fn  finding() {}\n"))]
+
+misformatted = rule(impl = _misformatted_impl, attrs = {})

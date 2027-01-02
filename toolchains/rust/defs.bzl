@@ -9,8 +9,8 @@ _PATH = "/bin"
 
 # The rustc component tree with the std component's lib/rustlib/<target>/lib
 # laid over it, where rustc looks for core, alloc and std, and the cargo,
-# clippy and llvm-tools binaries added to bin/, so one shim tree serves every
-# tool.
+# clippy, llvm-tools and rustfmt binaries added to bin/, so one shim tree
+# serves every tool.
 # rust-lld is linked as ld.lld, the name under which lld links ELF.
 def _rust_sysroot_impl(ctx: AnalysisContext) -> list[Provider]:
     out = ctx.actions.declare_output("sysroot", dir = True)
@@ -21,6 +21,7 @@ def _rust_sysroot_impl(ctx: AnalysisContext) -> list[Provider]:
             "-c",
             'set -eu; cp -a "$1/." "$6/"; mkdir -p "$6/$7/lib"; cp -a "$2/$7/lib/." "$6/$7/lib/"; ' +
             'cp -a "$3/bin/." "$6/bin/"; cp -a "$4/$7/bin/." "$6/bin/"; cp -a "$5/bin/." "$6/bin/"; ' +
+            'cp -a "$8/bin/." "$6/bin/"; ' +
             'ln -s "../$7/bin/rust-lld" "$6/bin/ld.lld"',
             "sysroot",
             ctx.attrs.rustc[DefaultInfo].default_outputs[0],
@@ -30,6 +31,7 @@ def _rust_sysroot_impl(ctx: AnalysisContext) -> list[Provider]:
             ctx.attrs.cargo[DefaultInfo].default_outputs[0],
             out.as_output(),
             rustlib,
+            ctx.attrs.rustfmt[DefaultInfo].default_outputs[0],
         ),
         category = "rust_sysroot",
         allow_cache_upload = True,
@@ -43,6 +45,7 @@ rust_sysroot = rule(
         "clippy": attrs.dep(providers = [DefaultInfo], doc = "The unpacked clippy component."),
         "llvm_tools": attrs.dep(providers = [DefaultInfo], doc = "The unpacked llvm-tools component."),
         "rustc": attrs.dep(providers = [DefaultInfo], doc = "The unpacked rustc component."),
+        "rustfmt": attrs.dep(providers = [DefaultInfo], doc = "The unpacked rustfmt component."),
         "std": attrs.dep(providers = [DefaultInfo], doc = "The unpacked rust-std component."),
     },
 )
@@ -51,9 +54,11 @@ rust_sysroot = rule(
 RustToolchainInfo = provider(fields = {
     "clang": provider_field(Artifact),
     "clang_tools": provider_field(Artifact),
+    "clippy_toml": provider_field(Artifact),
     "link_libs": provider_field(Artifact),
     "rust_tools": provider_field(Artifact),
     "rustc_sh": provider_field(Artifact),
+    "rustfmt_toml": provider_field(Artifact),
     "sysroot": provider_field(Artifact),
 })
 
@@ -66,9 +71,11 @@ def _rust_toolchain_impl(ctx: AnalysisContext) -> list[Provider]:
         RustToolchainInfo(
             clang = output(ctx.attrs.clang),
             clang_tools = output(ctx.attrs.clang_tools),
+            clippy_toml = ctx.attrs.clippy_toml,
             link_libs = output(ctx.attrs.link_libs),
             rust_tools = output(ctx.attrs.rust_tools),
             rustc_sh = ctx.attrs.rustc_sh,
+            rustfmt_toml = ctx.attrs.rustfmt_toml,
             sysroot = output(ctx.attrs.sysroot),
         ),
     ]
@@ -78,9 +85,11 @@ rust_toolchain = rule(
     attrs = {
         "clang": attrs.dep(providers = [DefaultInfo], doc = "Sysroot that build scripts compile C against."),
         "clang_tools": attrs.exec_dep(providers = [DefaultInfo], doc = "Tree whose bin/ runs clang."),
+        "clippy_toml": attrs.source(doc = "Clippy looks for it in the crate's directory and those above."),
         "link_libs": attrs.dep(providers = [DefaultInfo], doc = "The libc and libgcc_s that proc macros load."),
         "rust_tools": attrs.exec_dep(providers = [DefaultInfo], doc = "Tree whose bin/ runs the sysroot's binaries."),
         "rustc_sh": attrs.source(),
+        "rustfmt_toml": attrs.source(),
         "sysroot": attrs.dep(providers = [DefaultInfo]),
     },
     is_toolchain_rule = True,
@@ -116,7 +125,7 @@ def _manifest_dir(ctx: AnalysisContext):
         return ctx.attrs.archive[DefaultInfo].default_outputs[0]
     return cmd_args(ctx.label.path, hidden = ctx.attrs.srcs)
 
-def _compile(ctx: AnalysisContext, out: Artifact, flags: list) -> None:
+def _compile(ctx: AnalysisContext, out: Artifact, flags: list, driver: str = "rustc") -> None:
     toolchain = ctx.attrs._toolchain[RustToolchainInfo]
     manifest_dir = _manifest_dir(ctx)
     if ctx.attrs.archive:
@@ -140,7 +149,7 @@ def _compile(ctx: AnalysisContext, out: Artifact, flags: list) -> None:
             toolchain.rustc_sh,
             out.as_output(),
             script_flags,
-            _tool(toolchain.rust_tools, "rustc"),
+            _tool(toolchain.rust_tools, driver),
             root,
             "--crate-name=" + ctx.attrs.crate,
             "--edition=" + ctx.attrs.edition,
@@ -161,9 +170,45 @@ def _compile(ctx: AnalysisContext, out: Artifact, flags: list) -> None:
             flags,
         ),
         env = env,
-        category = "rustc",
+        category = driver.replace("-", "_"),
         allow_cache_upload = True,
     )
+
+# What building one of our own crates also builds: clippy's and rustfmt's passes
+# over it.
+def _lint(ctx: AnalysisContext, crate_type: list[str]) -> list[Artifact]:
+    if ctx.attrs.archive:
+        return []
+    toolchain = ctx.attrs._toolchain[RustToolchainInfo]
+
+    clippy = ctx.actions.declare_output("clippy/lib{}.rmeta".format(ctx.attrs.crate))
+    _compile(ctx, clippy, crate_type + [
+        "--emit=metadata",
+        "-Dwarnings",
+        # A Default would hide that a zero-argument new() mints a fresh
+        # identity.
+        "-Aclippy::new_without_default",
+        cmd_args(hidden = toolchain.clippy_toml),
+    ], driver = "clippy-driver")
+
+    rustfmt = ctx.actions.declare_output("rustfmt/ok")
+    ctx.actions.run(
+        cmd_args(
+            "/bin/sh",
+            "-c",
+            'set -eu; out="$1"; shift; "$@"; : >"$out"',
+            "rustfmt",
+            rustfmt.as_output(),
+            _tool(toolchain.rust_tools, "rustfmt"),
+            "--check",
+            cmd_args(toolchain.rustfmt_toml, format = "--config-path={}"),
+            [src for src in ctx.attrs.srcs if src.extension == ".rs"],
+        ),
+        env = {"PATH": _PATH},
+        category = "rustfmt",
+        allow_cache_upload = True,
+    )
+    return [clippy, rustfmt]
 
 def _rust_library_impl(ctx: AnalysisContext) -> list[Provider]:
     if ctx.attrs.proc_macro:
@@ -180,7 +225,7 @@ def _rust_library_impl(ctx: AnalysisContext) -> list[Provider]:
         for dep in ctx.attrs.deps + ctx.attrs.proc_macros + ctx.attrs.named_deps.values()
     ]
     return [
-        DefaultInfo(default_output = out),
+        DefaultInfo(default_output = out, other_outputs = _lint(ctx, crate_type)),
         RustCrateInfo(
             artifacts = ctx.actions.tset(_Artifacts, value = out, children = beneath),
             crate = ctx.attrs.crate,
@@ -193,7 +238,7 @@ def _rust_binary_impl(ctx: AnalysisContext) -> list[Provider]:
     crate_type = ["--test"] if ctx.attrs.test else ["--crate-type=bin"]
     _compile(ctx, out, crate_type + ["--emit=link"])
     return [
-        DefaultInfo(default_output = out),
+        DefaultInfo(default_output = out, other_outputs = _lint(ctx, crate_type)),
         RunInfo(args = cmd_args(out)),
     ]
 

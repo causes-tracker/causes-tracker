@@ -1,9 +1,9 @@
 """The third-party crate graph, generated from the cargo workspace."""
 
 # Building this runs the generator on the worker; running it copies the
-# result over the committed file, placed from the path of `overrides`.
+# result over the committed files, placed from the path of `overrides`.
 def _crate_graph_impl(ctx: AnalysisContext) -> list[Provider]:
-    out = ctx.actions.declare_output("BUCK")
+    out = ctx.actions.declare_output("crates", dir = True)
     ctx.actions.run(
         cmd_args(
             "/bin/sh",
@@ -26,7 +26,7 @@ def _crate_graph_impl(ctx: AnalysisContext) -> list[Provider]:
         RunInfo(args = cmd_args(
             "/bin/sh",
             "-c",
-            'cp "$1" "$(dirname "$2")/crates/BUCK"',
+            'cp "$1"/* "$(dirname "$2")/crates/"',
             "crate_graph",
             out,
             ctx.attrs.overrides,

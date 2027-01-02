@@ -25,6 +25,14 @@ musl_shims(
     ],
     dist = ":postgres_extracted",
     runtime = "//third_party/musl:musl_runtime",
+    visibility = ["//lib/rust/api_db:"],
+)
+
+export_file(
+    name = "pg_fixture.sh",
+    # Reference mode keeps the source path, where shellcheck follows it.
+    mode = "reference",
+    visibility = ["//lib/rust/api_db:"],
 )
 
 cached_check(

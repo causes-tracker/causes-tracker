@@ -116,6 +116,11 @@ rust_binary(
     visibility = ["PUBLIC"],
 )
 
+export_file(
+    name = "run_test.sh",
+    visibility = ["PUBLIC"],
+)
+
 rust_binary(
     name = "build_script_unit",
     srcs = ["build_script.rs"],

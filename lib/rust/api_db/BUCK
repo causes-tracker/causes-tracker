@@ -1,9 +1,18 @@
+load("//tools:cargo.bzl", "cargo_package")
 load("//tools:defs.bzl", "shellcheck_package")
 
-export_file(
-    name = "Cargo.toml",
-    mode = "reference",
-    visibility = ["//:"],
+cargo_package(
+    data = glob([
+        ".sqlx/**",
+        "migrations/**",
+    ]),
+    env = {"SQLX_OFFLINE": "true"},
+    test_script = [
+        "pg_test.sh",
+        "//infra/postgres:pg_fixture.sh",
+        "//infra/postgres:pg_shims",
+        "//third_party/musl:musl_runtime",
+    ],
 )
 
-shellcheck_package()
+shellcheck_package(sourced = ["//infra/postgres:pg_fixture.sh"])

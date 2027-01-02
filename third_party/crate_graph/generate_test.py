@@ -115,4 +115,75 @@ assert "two ways" in refused(
     [TREE.replace("└── leaf v0.3.1|\n", "└── leaf v0.3.1|more\n", 1), DEV_TREE]
 )
 
+
+def package(name, manifest, kind="lib"):
+    unset = ("description", "homepage", "readme", "repository", "rust_version")
+    return {
+        "id": name,
+        "name": name,
+        "version": "1.2.3",
+        "authors": [],
+        "edition": "2024",
+        "manifest_path": manifest,
+        "targets": [
+            {"name": name.replace("-", "_"), "kind": [kind]},
+            {"name": f"{name}-bin", "kind": ["bin"]},
+        ],
+    } | dict.fromkeys(unset)
+
+
+def depends(name, *kinds, called=None):
+    return {
+        "pkg": name,
+        "name": called or name.replace("-", "_"),
+        "dep_kinds": [{"kind": kind, "target": None} for kind in kinds],
+    }
+
+
+def members(*app_deps, app_features=(), app_targets=(), macro="lib"):
+    app = package("app", "/ws/services/app/Cargo.toml")
+    app["targets"] += app_targets
+    return generate.members_of(
+        {
+            "workspace_root": "/ws",
+            "workspace_members": ["app", "my-lib"],
+            "packages": [
+                app,
+                package("my-lib", "/ws/lib/my-lib/Cargo.toml"),
+                package("dash-ed", "/registry/dash-ed-1.2.3/Cargo.toml", macro),
+            ],
+            "resolve": {
+                "nodes": [
+                    {"id": "app", "features": list(app_features), "deps": list(app_deps)},
+                    {"id": "my-lib", "features": [], "deps": []},
+                ]
+            },
+        }
+    )
+
+
+# Another member is named by its directory and library, a third-party crate by
+# its package.
+app = members(depends("dash-ed", "dev"), depends("my-lib", None))["services/app"]
+assert app["deps"] == ["//lib/my-lib:my_lib"], app
+assert app["dev_deps"] == ["crates//:dash-ed"], app
+# What is both kinds of dependency is linked once.
+app = members(depends("dash-ed", "dev", None))["services/app"]
+assert (app["deps"], app["dev_deps"]) == (["crates//:dash-ed"], []), app
+
+
+def unsupported(*args, **kwargs):
+    try:
+        members(*args, **kwargs)
+    except SystemExit as e:
+        return "cargo_package" in str(e)
+    return False
+
+
+assert unsupported(depends("dash-ed", "build"))
+assert unsupported(depends("dash-ed", None, called="renamed"))
+assert unsupported(depends("dash-ed", None), macro="proc-macro")
+assert unsupported(app_features=["extra"])
+assert unsupported(app_targets=[{"name": "second", "kind": ["bin"]}])
+
 open(sys.argv[2], "w", encoding="utf-8").write("ok")

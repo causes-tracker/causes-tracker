@@ -30,7 +30,7 @@ export_file(
     visibility = ["@toolchains//rust:"],
 )
 
-# `buck2 run //:crate_graph` rewrites third_party/crates/BUCK from the cargo
+# `buck2 run //:crate_graph` rewrites third_party/crates from the cargo
 # workspace.
 # `members` is Cargo.toml's.
 crate_graph(

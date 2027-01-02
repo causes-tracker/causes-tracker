@@ -35,8 +35,9 @@ pg_start() {
 		--auth=trust >/dev/null
 
 	# mmap dynamic shared memory so nothing lands in /dev/shm.
+	# The instance does not outlive the action, so nothing waits for the disk.
 	"$PG_BIN/pg_ctl" start -D "$PGDATA" -l "$TMPDIR/pg.log" \
-		-o "-h '' -p $PGPORT -k $PGHOST -c dynamic_shared_memory_type=mmap" \
+		-o "-h '' -p $PGPORT -k $PGHOST -c dynamic_shared_memory_type=mmap -c fsync=off" \
 		--wait || {
 		cat "$TMPDIR/pg.log" >&2
 		return 1

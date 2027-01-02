@@ -20862,17 +20862,17 @@ rust_library(
 )
 
 cached_http_archive(
-    name = "uuid-1.29.3.crate",
-    sha256 = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64",
-    size_bytes = 70392,
+    name = "uuid-1.30.0.crate",
+    sha256 = "22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b",
+    size_bytes = 69341,
     strip_components = 1,
-    urls = ["https://static.crates.io/crates/uuid/1.29.3/download"],
+    urls = ["https://static.crates.io/crates/uuid/1.30.0/download"],
     visibility = [],
 )
 
 rust_library(
     name = "uuid-1",
-    archive = ":uuid-1.29.3.crate",
+    archive = ":uuid-1.30.0.crate",
     crate = "uuid",
     crate_root = "src/lib.rs",
     edition = "2021",
@@ -20885,10 +20885,10 @@ rust_library(
         "CARGO_PKG_README": "README.md",
         "CARGO_PKG_REPOSITORY": "https://github.com/uuid-rs/uuid",
         "CARGO_PKG_RUST_VERSION": "1.89.0",
-        "CARGO_PKG_VERSION": "1.29.3",
+        "CARGO_PKG_VERSION": "1.30.0",
         "CARGO_PKG_VERSION_MAJOR": "1",
-        "CARGO_PKG_VERSION_MINOR": "29",
-        "CARGO_PKG_VERSION_PATCH": "3",
+        "CARGO_PKG_VERSION_MINOR": "30",
+        "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
     features = [
@@ -20903,7 +20903,7 @@ rust_library(
 
 rust_library(
     name = "uuid-1_host",
-    archive = ":uuid-1.29.3.crate",
+    archive = ":uuid-1.30.0.crate",
     crate = "uuid",
     crate_root = "src/lib.rs",
     edition = "2021",
@@ -20916,10 +20916,10 @@ rust_library(
         "CARGO_PKG_README": "README.md",
         "CARGO_PKG_REPOSITORY": "https://github.com/uuid-rs/uuid",
         "CARGO_PKG_RUST_VERSION": "1.89.0",
-        "CARGO_PKG_VERSION": "1.29.3",
+        "CARGO_PKG_VERSION": "1.30.0",
         "CARGO_PKG_VERSION_MAJOR": "1",
-        "CARGO_PKG_VERSION_MINOR": "29",
-        "CARGO_PKG_VERSION_PATCH": "3",
+        "CARGO_PKG_VERSION_MINOR": "30",
+        "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
     features = [

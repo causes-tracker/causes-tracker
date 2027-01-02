@@ -19,15 +19,4 @@ cached_check(
     ],
 )
 
-cached_check(
-    name = "stale_test",
-    exe = "//tools:bash",
-    srcs = [
-        "stale_test.sh",
-        "//:crate_graph",
-        "crates//:BUCK",
-        "crates//:members.bzl",
-    ],
-)
-
 shellcheck_package()

@@ -83,6 +83,7 @@ musl_shims(
     visibility = [
         "crates//:",
         "@root//:",
+        "@root//tools/proto-gen:",
     ],
 )
 

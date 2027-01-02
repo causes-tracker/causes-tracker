@@ -1,4 +1,5 @@
 load("//third_party/crate_graph:defs.bzl", "crate_graph")
+load("//tools:committed.bzl", "committed_copy")
 load("//tools:defs.bzl", "shellcheck_package")
 
 export_file(
@@ -27,14 +28,27 @@ export_file(
 export_file(
     name = "rustfmt_toml",
     src = "rustfmt.toml",
-    visibility = ["@toolchains//rust:"],
+    visibility = [
+        "//tools/proto-gen:",
+        "@toolchains//rust:",
+    ],
 )
 
 # `buck2 run //:crate_graph` rewrites third_party/crates from the cargo
 # workspace.
+committed_copy(
+    name = "crate_graph",
+    committed = [
+        "crates//:BUCK",
+        "crates//:members.bzl",
+    ],
+    dir = "third_party/crates",
+    generated = ":crate_graph_files",
+)
+
 # `members` is Cargo.toml's.
 crate_graph(
-    name = "crate_graph",
+    name = "crate_graph_files",
     lockfile = "Cargo.lock",
     manifest = "Cargo.toml",
     members = [
@@ -54,7 +68,6 @@ crate_graph(
         "//tools/sqlx-cli:Cargo.toml",
     ],
     overrides = "third_party/crate_overrides.toml",
-    visibility = ["//third_party/crate_graph:"],
 )
 
 shellcheck_package()

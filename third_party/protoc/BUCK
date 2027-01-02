@@ -1,0 +1,10 @@
+load("//tools:defs.bzl", "cached_http_archive")
+
+# bin/protoc, and the well-known types in include/.
+cached_http_archive(
+    name = "protoc",
+    sha256 = "46f17ec11a31c78aee697c1e588924b8a3c85d72ffbd10690f6b617a331e4bd8",
+    size_bytes = 3821974,
+    urls = ["https://github.com/protocolbuffers/protobuf/releases/download/v37.1/protoc-37.1-linux-x86_64.zip"],
+    visibility = ["//tools/proto-gen:"],
+)

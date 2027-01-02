@@ -1,3 +1,11 @@
 load("//tools:cargo.bzl", "cargo_package")
+load("//tools:committed.bzl", "committed_copy")
 
 cargo_package()
+
+committed_copy(
+    name = "generated",
+    committed = glob(["src/generated/**"]),
+    dir = "src/generated",
+    generated = "//tools/proto-gen:causes_proto",
+)

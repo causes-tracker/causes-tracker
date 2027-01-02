@@ -32,7 +32,7 @@ If you are making the bump, keep the session and carry on from step 3 below.
 Restarting instead would get you a build, but it skips the check that matters: the launcher builds the new image on your machine, so nothing shows that the old image can build its successor.
 
 To actually validate a digest bump before committing to it, run the new rootfs's construction *on the still-live old worker*, with the platform's advertised digest deliberately pointed at the old value while the content being built and checked comes from the new pin already in source.
-`platforms/defs.bzl`'s `container_image` supports this via a `-c` override that takes priority over the `pin.bzl`-derived default:
+`platforms/BUCK`'s `container_image` supports this via a `-c` override that takes priority over the `pin.bzl`-derived default:
 
 ```sh
 # 1. On master (old pin), start a normal session — NativeLink comes up

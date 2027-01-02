@@ -9,7 +9,6 @@ exports_files(["sqlx.sh"])
 rust_binary(
     name = "sqlx_bin",
     srcs = ["src/main.rs"],
-    edition = "2021",
     visibility = ["//visibility:public"],
     deps = [
         "@crates//:clap",

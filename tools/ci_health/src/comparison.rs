@@ -130,15 +130,14 @@ pub fn classify(current: &RunMetrics, baseline: &Baseline, thresholds: PrThresho
     if let (Some(cur), Some(base)) = (
         current.buck2.as_ref(),
         baseline.median_buck2_job_wall_seconds,
-    ) {
-        if base > 0.0 {
-            let cap = base * thresholds.job_wall_seconds_ratio;
-            if cur.job_wall_seconds > cap {
-                reasons.push(format!(
-                    "buck2 job wall time {:.0}s exceeds {:.0}s ({}× baseline median {:.0}s)",
-                    cur.job_wall_seconds, cap, thresholds.job_wall_seconds_ratio, base,
-                ));
-            }
+    ) && base > 0.0
+    {
+        let cap = base * thresholds.job_wall_seconds_ratio;
+        if cur.job_wall_seconds > cap {
+            reasons.push(format!(
+                "buck2 job wall time {:.0}s exceeds {:.0}s ({}× baseline median {:.0}s)",
+                cur.job_wall_seconds, cap, thresholds.job_wall_seconds_ratio, base,
+            ));
         }
     }
 

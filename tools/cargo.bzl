@@ -29,7 +29,7 @@ def cargo_package(
     )
 
     # The generator reads a new member's Cargo.toml before MEMBERS lists it;
-    # until it has, //third_party/crate_graph:stale_test fails.
+    # until it has, //:crate_graph_stale_test fails.
     member = MEMBERS.get(native.package_name())
     if member == None:
         return

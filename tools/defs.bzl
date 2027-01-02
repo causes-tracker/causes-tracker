@@ -131,6 +131,7 @@ def _cached_http_archive_impl(ctx: AnalysisContext) -> list[Provider]:
         size_bytes = ctx.attrs.size_bytes,
     )
     out = ctx.actions.declare_output("out", dir = True)
+    strip = ' --strip-components={} "$@"'.format(ctx.attrs.strip_components)
     if ctx.attrs.decompressor:
         # The worker's tar has no zstd support and its xz decoder caps the
         # dictionary at 64 MiB; such archives decompress through the pinned
@@ -141,6 +142,13 @@ def _cached_http_archive_impl(ctx: AnalysisContext) -> list[Provider]:
         extract = 'eval "$decompress" -dc \'"$archive"\' >"$plain"; tar -x -f "$plain" -C "{dest}"'
         tool_args = [cmd_args(ctx.attrs.decompressor[RunInfo], quote = "shell", delimiter = " ")]
         arg_prefix = 'set -eu; decompress="$1"; archive="$2"; out="$3"; shift 3; plain="$(mktemp)"'
+    elif ctx.attrs.urls[0].endswith(".zip"):
+        if ctx.attrs.strip_components or ctx.attrs.paths:
+            fail("a zip unpacks whole")
+        extract = 'unzip -q "$archive" -d "{dest}"'
+        strip = ""
+        tool_args = []
+        arg_prefix = 'set -eu; archive="$1"; out="$2"; shift 2'
     else:
         extract = 'tar -x -f "$archive" -C "{dest}"'
         tool_args = []
@@ -164,7 +172,7 @@ def _cached_http_archive_impl(ctx: AnalysisContext) -> list[Provider]:
     else:
         script = arg_prefix + '; mkdir -p "$out"; ' + \
                  extract.format(dest = "$out") + \
-                 ' --strip-components={} "$@"'.format(ctx.attrs.strip_components)
+                 strip
 
     cmd = cmd_args(*(["/bin/sh", "-c", script, "unpack"] + tool_args + [archive, out.as_output()] + ctx.attrs.paths))
     ctx.actions.run(

@@ -6,12 +6,14 @@ load("@toolchains//rust:defs.bzl", "build_script_run", "rust_binary", "rust_libr
 # What the generator's check compares its output with.
 export_file(
     name = "BUCK",
-    visibility = ["root//third_party/crate_graph:"],
+    mode = "reference",
+    visibility = ["root//:"],
 )
 
 export_file(
     name = "members.bzl",
-    visibility = ["root//third_party/crate_graph:"],
+    mode = "reference",
+    visibility = ["root//:"],
 )
 
 alias(

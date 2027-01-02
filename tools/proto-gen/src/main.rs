@@ -3,26 +3,23 @@
 //! Run via Bazel: `bazel run //tools:proto_gen`
 //! Output lands in `lib/rust/causes_proto/src/generated/`.
 //!
-//! Requires PROTOC env var pointing to the hermetic protoc binary
-//! (set by the Bazel shell wrapper).
+//! Requires PROTOC env var pointing to the hermetic protoc binary.
 //!
 //! Optional env overrides (used by the staleness check):
 //!   PROTO_GEN_OUT_DIR   — output directory (default: <workspace>/lib/rust/causes_proto/src/generated)
 //!   PROTO_GEN_PROTO_DIR — proto source root (default: <workspace>/proto)
-//!   PROTO_GEN_WKT_DIR   — well-known types root (set by the Bazel shell wrapper)
+//!   PROTO_GEN_WKT_DIR   — well-known types root (default: none)
 
 use std::path::PathBuf;
 
 fn main() {
-    let workspace = workspace_root();
-
     let out_dir = std::env::var("PROTO_GEN_OUT_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| workspace.join("lib/rust/causes_proto/src/generated"));
+        .unwrap_or_else(|_| workspace_root().join("lib/rust/causes_proto/src/generated"));
 
     let proto_dir = std::env::var("PROTO_GEN_PROTO_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| workspace.join("proto"));
+        .unwrap_or_else(|_| workspace_root().join("proto"));
 
     std::fs::create_dir_all(&out_dir).expect("creating output directory");
 

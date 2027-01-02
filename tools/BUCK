@@ -86,4 +86,9 @@ export_file(
     ],
 )
 
+export_file(
+    name = "stale_test.sh",
+    visibility = ["PUBLIC"],
+)
+
 shellcheck_package()

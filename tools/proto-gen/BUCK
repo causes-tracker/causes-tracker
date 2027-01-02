@@ -1,3 +1,10 @@
 load("//tools:cargo.bzl", "cargo_package")
+load(":defs.bzl", "proto_rust")
 
 cargo_package()
+
+proto_rust(
+    name = "causes_proto",
+    protos = "//proto:protos",
+    visibility = ["//lib/rust/causes_proto:"],
+)

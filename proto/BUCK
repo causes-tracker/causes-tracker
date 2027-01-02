@@ -1,0 +1,5 @@
+filegroup(
+    name = "protos",
+    srcs = glob(["causes/v1/*.proto"]),
+    visibility = ["//tools/proto-gen:"],
+)

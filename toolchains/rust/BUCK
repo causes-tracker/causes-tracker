@@ -7,55 +7,55 @@ load(":defs.bzl", "rust_binary", "rust_sysroot", "rust_toolchain")
 cached_http_archive(
     name = "rustc",
     decompressor = "@root//third_party/xz:xz",
-    sha256 = "9fd334daa13e6c7a12ca0dd7ebeb5a10a4001c0969ce82be01cbc46de8d834f1",
-    size_bytes = 109904776,
+    sha256 = "cdefbf2de00478e8c404877ef90cac6166fca7c3dc309119dea0e62037950736",
+    size_bytes = 109443040,
     strip_components = 2,
-    urls = ["https://static.rust-lang.org/dist/rustc-1.100.1-x86_64-unknown-linux-musl.tar.xz"],
+    urls = ["https://static.rust-lang.org/dist/rustc-1.101.0-x86_64-unknown-linux-musl.tar.xz"],
 )
 
 cached_http_archive(
     name = "clippy",
     decompressor = "@root//third_party/xz:xz",
-    sha256 = "fe21370eb3af36e1113035e2513a98b29cbcf1b6f1995ba2c019a5d850411b47",
-    size_bytes = 3705508,
+    sha256 = "fc415ce2eebaedcf067377c06c068e50f8a63df943dcaf81dfc4894040f8d9e7",
+    size_bytes = 3650964,
     strip_components = 2,
-    urls = ["https://static.rust-lang.org/dist/clippy-1.100.1-x86_64-unknown-linux-musl.tar.xz"],
+    urls = ["https://static.rust-lang.org/dist/clippy-1.101.0-x86_64-unknown-linux-musl.tar.xz"],
 )
 
 cached_http_archive(
     name = "llvm_tools",
     decompressor = "@root//third_party/xz:xz",
-    sha256 = "9391d1e9d51ff0608d4d598cc560bb2b91ef1e3f3ed4d7d51a9729037ab6d4c3",
-    size_bytes = 107206320,
+    sha256 = "babf7322c1ed9f0be85224a8743052cbb484c1366f928be65dd8dfda1fdb6b1c",
+    size_bytes = 107207760,
     strip_components = 2,
-    urls = ["https://static.rust-lang.org/dist/llvm-tools-1.100.1-x86_64-unknown-linux-musl.tar.xz"],
+    urls = ["https://static.rust-lang.org/dist/llvm-tools-1.101.0-x86_64-unknown-linux-musl.tar.xz"],
 )
 
 cached_http_archive(
     name = "rust_std",
     decompressor = "@root//third_party/xz:xz",
-    sha256 = "077a34ee391534782ff4b33e7d47f9517f694b92ae7c60e2a8526cce043da8ad",
-    size_bytes = 41120120,
+    sha256 = "51845309afbdfe1f5b4139f82c9843ad848ad3f909a54feb7ed5f5d28f60d368",
+    size_bytes = 41598164,
     strip_components = 2,
-    urls = ["https://static.rust-lang.org/dist/rust-std-1.100.1-x86_64-unknown-linux-musl.tar.xz"],
+    urls = ["https://static.rust-lang.org/dist/rust-std-1.101.0-x86_64-unknown-linux-musl.tar.xz"],
 )
 
 cached_http_archive(
     name = "cargo",
     decompressor = "@root//third_party/xz:xz",
-    sha256 = "251a031c09809386cf277b11d496006e661c438c2345f8663e17739b5c95966f",
-    size_bytes = 12261676,
+    sha256 = "42f1bbae47129b8e845acdd27b2ddb15199530c3a71cd0e5507927d65d05bf99",
+    size_bytes = 12088788,
     strip_components = 2,
-    urls = ["https://static.rust-lang.org/dist/cargo-1.100.1-x86_64-unknown-linux-musl.tar.xz"],
+    urls = ["https://static.rust-lang.org/dist/cargo-1.101.0-x86_64-unknown-linux-musl.tar.xz"],
 )
 
 cached_http_archive(
     name = "rustfmt",
     decompressor = "@root//third_party/xz:xz",
-    sha256 = "ca5c8892d0c948ceb9a2a6a120358affe6893ddaa873f0769f74ea47a94a5942",
-    size_bytes = 2941872,
+    sha256 = "72c3c2ffe7387b7d7c6f656bd08de69394c66ac01c465ff1f2f97c6854000bc7",
+    size_bytes = 2954144,
     strip_components = 2,
-    urls = ["https://static.rust-lang.org/dist/rustfmt-1.100.1-x86_64-unknown-linux-musl.tar.xz"],
+    urls = ["https://static.rust-lang.org/dist/rustfmt-1.101.0-x86_64-unknown-linux-musl.tar.xz"],
 )
 
 rust_sysroot(

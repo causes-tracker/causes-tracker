@@ -5,9 +5,9 @@
 # declared input (this script, renovate.json, the pinned image digest,
 # crane/nativelink) changes — whether upstream has published something new
 # is not tracked, by design (that's what the pin freezes).
-# GH_TOKEN comes from the environment, never from a declared input — see
-# functional_check.bzl for how it's threaded through and why this can never
-# reach a remote executor.
+# The GitHub token is read from .buckconfig.local, never from a declared
+# input — see functional_check.bzl for why, and why it can never reach a
+# remote executor.
 #
 # NOT YET HERMETIC: crun, git, and jq are all called off PATH, none staged
 # as declared buck2 inputs.
@@ -25,9 +25,14 @@ renovate_json="$6"
 renovate_image="$7"
 out="$8"
 
-token="${GH_TOKEN:-}"
+# A local action runs from the project root.
+token="$(awk '
+	/^\[/ { renovate = /^\[renovate\]/ }
+	renovate && sub(/^[ \t]*gh_token[ \t]*=[ \t]*/, "") { token = $0 }
+	END { print token }
+' .buckconfig.local)"
 if [[ -z "$token" ]]; then
-	printf '%s\n' "ERROR: GH_TOKEN is not set. Configure it in .buckconfig.local:" \
+	printf '%s\n' "ERROR: no GitHub token. Configure it in .buckconfig.local:" \
 		"[renovate]" "  gh_token = <token>" >&2
 	exit 1
 fi

@@ -72,20 +72,6 @@ def _image_build_impl(ctx: AnalysisContext) -> list[Provider]:
     cfg = ConfigurationInfo(constraints = constraints, values = {})
 
     name = ctx.label.raw_target()
-
-    # Reads gated on a key: keyless, the cache address is NativeLink, which
-    # the launcher's --local-only cold start cannot assume is up.
-    # The launcher separately points a cold start straight at BuildBuddy via
-    # .buckconfig.prelaunch (see tools/buck2/buck2.sh) when a key is present.
-    has_cache_key = read_config("buck2_re_client", "http_headers") != None
-
-    # Overridable so a rootfs-digest-change validation build can target the
-    # still-running worker from the *previous* pin (see the "Changing the
-    # rootfs digest" section of tools/nativelink/README.md) while the
-    # target being built reads the new pin from source.
-    container_image_override = read_config("image_build", "container_image")
-    container_image = container_image_override if container_image_override != None else ctx.attrs.container_image
-
     platform = ExecutionPlatformInfo(
         label = name,
         configuration = cfg,
@@ -93,9 +79,9 @@ def _image_build_impl(ctx: AnalysisContext) -> list[Provider]:
             local_enabled = True,
             remote_enabled = True,
             use_limited_hybrid = True,
-            remote_cache_enabled = has_cache_key,
+            remote_cache_enabled = ctx.attrs.remote_cache_enabled,
             allow_cache_uploads = False,
-            remote_execution_properties = {"container-image": container_image},
+            remote_execution_properties = {"container-image": ctx.attrs.container_image},
             remote_execution_use_case = "buck2-default",
             use_windows_path_separators = False,
         ),
@@ -117,6 +103,7 @@ image_build_platform = rule(
         "cpu_configuration": attrs.dep(providers = [ConfigurationInfo]),
         "image_build_marker": attrs.dep(providers = [ConstraintValueInfo]),
         "os_configuration": attrs.dep(providers = [ConfigurationInfo]),
+        "remote_cache_enabled": attrs.bool(),
     },
 )
 

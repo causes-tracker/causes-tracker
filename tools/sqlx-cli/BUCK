@@ -1,9 +1,6 @@
+load("//tools:cargo.bzl", "cargo_package")
 load("//tools:defs.bzl", "shellcheck_package")
 
-export_file(
-    name = "Cargo.toml",
-    mode = "reference",
-    visibility = ["//:"],
-)
+cargo_package()
 
 shellcheck_package()

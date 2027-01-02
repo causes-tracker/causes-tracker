@@ -26,6 +26,7 @@ cached_check(
         "stale_test.sh",
         "//:crate_graph",
         "crates//:BUCK",
+        "crates//:members.bzl",
     ],
 )
 

@@ -188,10 +188,10 @@ pub(super) mod test_support {
             req: tonic::Request<WhoAmIRequest>,
         ) -> Result<tonic::Response<WhoAmIResponse>, tonic::Status> {
             // Reject tokens starting with "expired" to test invalid-session handling.
-            if let Some(auth) = req.metadata().get("authorization") {
-                if auth.to_str().unwrap_or("").contains(REJECTED_TOKEN_PREFIX) {
-                    return Err(tonic::Status::unauthenticated("session expired"));
-                }
+            if let Some(auth) = req.metadata().get("authorization")
+                && auth.to_str().unwrap_or("").contains(REJECTED_TOKEN_PREFIX)
+            {
+                return Err(tonic::Status::unauthenticated("session expired"));
             }
             Ok(tonic::Response::new(WhoAmIResponse {
                 user_id: "uid-42".to_string(),

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Writes third_party/crates/BUCK for the cargo workspace.
+# Writes third_party/crates for the cargo workspace.
 #
 # Invoked from the cell root as:
 #   generate.sh <rust_tools> <Cargo.toml> <Cargo.lock> <crate_overrides.toml> \

@@ -218,7 +218,7 @@ mod tests {
 
     #[tokio::test]
     async fn acme_listener_skips_errors() {
-        let err = io::Error::new(io::ErrorKind::Other, "handshake failed");
+        let err = io::Error::other("handshake failed");
         let (_, good_io) = tokio::io::duplex(64);
         let stream = tokio_stream::iter(vec![Err(err), Ok(good_io)]);
         let addr: SocketAddr = "127.0.0.1:4433".parse().unwrap();

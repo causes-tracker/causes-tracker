@@ -1147,7 +1147,7 @@ mod tests {
             let target = total + add;
             while total < target {
                 let batch_end = (total + 1000).min(target);
-                let n = (batch_end - total) as usize;
+                let n = batch_end - total;
                 let ids: Vec<String> = (0..n).map(|_| Uuid::new_v4().to_string()).collect();
                 let names: Vec<String> = (total..batch_end).map(|i| format!("p-{i:08}")).collect();
                 sqlx::query!(

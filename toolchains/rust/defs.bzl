@@ -225,7 +225,7 @@ def _rust_library_impl(ctx: AnalysisContext) -> list[Provider]:
         for dep in ctx.attrs.deps + ctx.attrs.proc_macros + ctx.attrs.named_deps.values()
     ]
     return [
-        DefaultInfo(default_output = out, other_outputs = _lint(ctx, crate_type)),
+        DefaultInfo(default_output = out, other_outputs = _lint(ctx, crate_type) if ctx.attrs.lint else []),
         RustCrateInfo(
             artifacts = ctx.actions.tset(_Artifacts, value = out, children = beneath),
             crate = ctx.attrs.crate,
@@ -262,7 +262,10 @@ _CRATE = {
 
 rust_library = rule(
     impl = _rust_library_impl,
-    attrs = _CRATE | {"proc_macro": attrs.bool(default = False)},
+    attrs = _CRATE | {
+        "lint": attrs.bool(default = True, doc = "False for a second build of source another target lints."),
+        "proc_macro": attrs.bool(default = False),
+    },
 )
 
 rust_binary = rule(

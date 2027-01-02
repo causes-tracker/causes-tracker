@@ -1,4 +1,6 @@
-"""Writes third_party/crates/BUCK from cargo's own account of the workspace.
+"""Writes third_party/crates from cargo's own account of the workspace: a
+BUCK of the third-party crates, and in members.bzl what cargo_package takes
+from each workspace member's Cargo.toml.
 
 Invoked as:
   generate.py <metadata.json> <tree> <dev tree> <Cargo.lock> <crate_overrides.toml> <out>
@@ -241,6 +243,11 @@ def render(targets, aliases, metadata, checksums, overrides):
         '    visibility = ["root//third_party/crate_graph:"],',
         ")",
         "",
+        "export_file(",
+        '    name = "members.bzl",',
+        '    visibility = ["root//third_party/crate_graph:"],',
+        ")",
+        "",
     ]
     for alias, label in sorted(aliases.items()):
         out += [
@@ -277,6 +284,8 @@ def render(targets, aliases, metadata, checksums, overrides):
         override = overrides.get(target.name, {})
         run = f"{label}-build-script-run"
         env = {"CARGO_CRATE_NAME": crate_name(lib)} | package_env(package)
+        # Rust that only tests link is built as they are.
+        opt_level = ["    opt_level = 0,"] if label.endswith(("_dev", "_dev_host")) else []
         out += [
             "rust_library(",
             f"    name = {quote(label)},",
@@ -286,6 +295,7 @@ def render(targets, aliases, metadata, checksums, overrides):
             f"    edition = {quote(lib['edition'])},",
             *attr("env", env),
             *attr("features", target.features),
+            *opt_level,
             *(["    proc_macro = True,"] if "proc-macro" in lib["kind"] else []),
             *([f"    build_script = {quote(':' + run)},"] if script else []),
             *linked(package, target, "normal"),
@@ -313,6 +323,7 @@ def render(targets, aliases, metadata, checksums, overrides):
                 {"CARGO_CRATE_NAME": crate_name(script)} | package_env(package),
             ),
             *attr("features", target.features),
+            *opt_level,
             *linked(package, target, "build"),
             ")",
             "",
@@ -332,6 +343,61 @@ def render(targets, aliases, metadata, checksums, overrides):
             "",
         ]
     return "\n".join(out)
+
+
+def members_of(metadata):
+    """What each workspace member's targets are made from, by its directory."""
+    packages = {p["id"]: p for p in metadata["packages"]}
+    nodes = {n["id"]: n for n in metadata["resolve"]["nodes"]}
+    root = Path(metadata["workspace_root"])
+
+    def directory(package):
+        return str(Path(package["manifest_path"]).parent.relative_to(root))
+
+    out = {}
+    for member in metadata["workspace_members"]:
+        package = packages[member]
+        if nodes[member]["features"]:
+            raise SystemExit(f"{package['name']} has features, which cargo_package ignores")
+        deps, dev_deps = [], []
+        for dep in nodes[member]["deps"]:
+            on = packages[dep["pkg"]]
+            kinds = {k["kind"] for k in dep["dep_kinds"]}
+            if (
+                "build" in kinds
+                or "proc-macro" in library(on)["kind"]
+                or dep["name"] != crate_name(library(on))
+            ):
+                raise SystemExit(
+                    f"{package['name']} uses {on['name']} in a way cargo_package does not handle"
+                )
+            own = dep["pkg"] in metadata["workspace_members"]
+            label = f"//{directory(on)}:{dep['name']}" if own else f"crates//:{on['name']}"
+            (deps if None in kinds else dev_deps).append(label)
+        binaries = [t["name"] for t in package["targets"] if "bin" in t["kind"]]
+        if len(binaries) != 1:
+            raise SystemExit(f"{package['name']} has binaries cargo_package does not build")
+        out[directory(package)] = {
+            "bin": binaries[0],
+            "deps": sorted(deps),
+            "dev_deps": sorted(dev_deps),
+            "edition": package["edition"],
+            "env": package_env(package),
+            "lib": crate_name(library(package)),
+        }
+    return out
+
+
+def literal(value, indent=""):
+    if isinstance(value, str) or not value:
+        return quote(value)
+    inner = indent + "    "
+    if isinstance(value, dict):
+        entries = [f"{quote(k)}: {literal(v, inner)}" for k, v in sorted(value.items())]
+    else:
+        entries = [literal(v, inner) for v in value]
+    start, end = "{}" if isinstance(value, dict) else "[]"
+    return "\n".join([start, *(f"{inner}{entry}," for entry in entries), indent + end])
 
 
 def main(metadata_path, tree_path, dev_tree_path, lock_path, overrides_path, out_path):
@@ -355,7 +421,12 @@ def main(metadata_path, tree_path, dev_tree_path, lock_path, overrides_path, out
         (p["name"], p["version"]): p["checksum"] for p in lock["package"] if "checksum" in p
     }
     overrides = tomllib.loads(Path(overrides_path).read_text())["build_script"]
-    Path(out_path).write_text(render(targets, aliases, metadata, checksums, overrides))
+    out = Path(out_path)
+    out.mkdir()
+    (out / "BUCK").write_text(render(targets, aliases, metadata, checksums, overrides))
+    (out / "members.bzl").write_text(
+        f"# @generated by `buck2 run //:crate_graph`\n\nMEMBERS = {literal(members_of(metadata))}\n"
+    )
 
 
 if __name__ == "__main__":

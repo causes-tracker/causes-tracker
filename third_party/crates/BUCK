@@ -9,6 +9,11 @@ export_file(
     visibility = ["root//third_party/crate_graph:"],
 )
 
+export_file(
+    name = "members.bzl",
+    visibility = ["root//third_party/crate_graph:"],
+)
+
 alias(
     name = "anyhow",
     actual = ":anyhow-1",
@@ -565,6 +570,7 @@ rust_library(
         "perf-literal",
         "std",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [":memchr-2"],
 )
@@ -1041,6 +1047,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "2",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [
         ":serde-1",
@@ -1572,6 +1579,7 @@ rust_library(
         "credentials-process",
         "rt-tokio",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":aws-credential-types-1_dev",
@@ -1657,6 +1665,7 @@ rust_library(
         "CARGO_PKG_VERSION_PRE": "",
     },
     features = ["test-util"],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":aws-smithy-async-1_dev",
@@ -1940,6 +1949,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     named_deps = {
         "http_1x": ":http-1",
         "http_body_1x": ":http-body-1",
@@ -2047,6 +2057,7 @@ rust_library(
         "behavior-version-latest",
         "rt-tokio",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":arc-swap-1",
@@ -2146,6 +2157,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     named_deps = {
         "http_1x": ":http-1",
     },
@@ -2250,6 +2262,7 @@ rust_library(
         "http1",
         "sign-http",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":aws-credential-types-1_dev",
@@ -2332,6 +2345,7 @@ rust_library(
         "rt-tokio",
         "test-util",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":futures-util-0.3",
@@ -2410,6 +2424,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "4",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     named_deps = {
         "http_1x": ":http-1",
         "http_body_1x": ":http-body-1",
@@ -2513,6 +2528,7 @@ rust_library(
         "default-client",
         "rustls-ring",
     ],
+    opt_level = 0,
     named_deps = {
         "http_1x": ":http-1",
     },
@@ -2595,6 +2611,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "3",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [
         ":aws-smithy-runtime-api-1_dev",
@@ -2662,6 +2679,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "2",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [
         ":aws-smithy-runtime-api-1_dev",
@@ -2731,6 +2749,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "1",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [
         ":aws-smithy-runtime-api-1_dev",
@@ -2821,6 +2840,7 @@ rust_library(
         "client",
         "rt-tokio",
     ],
+    opt_level = 0,
     named_deps = {
         "http_1x": ":http-1",
         "http_body_1x": ":http-body-1",
@@ -2923,6 +2943,7 @@ rust_library(
         "http-auth",
         "test-util",
     ],
+    opt_level = 0,
     named_deps = {
         "http_1x": ":http-1",
     },
@@ -3037,6 +3058,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [
         ":aws-smithy-runtime-api-1_dev",
@@ -3162,6 +3184,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "3",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [
         ":aws-smithy-runtime-api-1_dev",
@@ -3279,6 +3302,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     build_script = ":aws-types-1_dev-build-script-run",
     visibility = [],
     deps = [
@@ -3312,6 +3336,7 @@ rust_binary(
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [":rustc_version-0.4_host"],
 )
@@ -3441,6 +3466,7 @@ rust_library(
         "tower-log",
         "tracing",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":axum-core-0.5",
@@ -5616,6 +5642,7 @@ rust_library(
         "managed",
         "unmanaged",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":deadpool-runtime-0.1_dev",
@@ -5655,6 +5682,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "4",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
 )
 
@@ -6186,6 +6214,7 @@ rust_library(
         "default",
         "std",
     ],
+    opt_level = 0,
     visibility = [],
 )
 
@@ -7031,6 +7060,7 @@ rust_library(
         "futures-core",
         "stream",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [":futures-core-0.3"],
 )
@@ -8911,6 +8941,7 @@ rust_library(
         "http2",
         "server",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":atomic-waker-1",
@@ -9017,6 +9048,7 @@ rust_library(
         "rustls-native-certs",
         "tls12",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":http-1",
@@ -9092,6 +9124,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "2",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [
         ":hyper-1_dev",
@@ -9198,6 +9231,7 @@ rust_library(
         "service",
         "tokio",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":base64-0.23",
@@ -10511,6 +10545,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [":regex-automata-0.4_dev"],
 )
@@ -10788,6 +10823,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     build_script = ":mockall-0.15_dev-build-script-run",
     proc_macros = [":mockall_derive-0.15_dev_host"],
     visibility = [],
@@ -10821,6 +10857,7 @@ rust_binary(
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
 )
 
@@ -10874,6 +10911,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     proc_macro = True,
     build_script = ":mockall_derive-0.15_dev_host-build-script-run",
     visibility = [],
@@ -10906,6 +10944,7 @@ rust_binary(
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
 )
 
@@ -11277,6 +11316,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [":libc-0.2"],
 )
@@ -11483,6 +11523,7 @@ rust_library(
         "tokio",
         "tracing",
     ],
+    opt_level = 0,
     build_script = ":octocrab-0.54_dev-build-script-run",
     visibility = [],
     deps = [
@@ -11561,6 +11602,7 @@ rust_binary(
         "tokio",
         "tracing",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [":cargo_metadata-0.23_host"],
 )
@@ -11916,6 +11958,7 @@ rust_library(
         "reqwest-blocking",
         "reqwest-rustls",
     ],
+    opt_level = 0,
     proc_macros = [":async-trait-0.1_host"],
     visibility = [],
     deps = [
@@ -12021,6 +12064,7 @@ rust_library(
         "reqwest-rustls",
         "trace",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":http-1",
@@ -12533,6 +12577,7 @@ rust_library(
         "default",
         "std",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [":base64-0.23"],
 )
@@ -12969,6 +13014,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "4",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [
         ":anstyle-1",
@@ -13006,6 +13052,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "10",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
 )
 
@@ -13039,6 +13086,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "13",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [
         ":predicates-core-1_dev",
@@ -13339,6 +13387,7 @@ rust_library(
         "default",
         "format",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":heck-0.5",
@@ -14050,6 +14099,7 @@ rust_library(
         "pem",
         "ring",
     ],
+    opt_level = 0,
     named_deps = {
         "pki_types": ":rustls-pki-types-1",
     },
@@ -14261,6 +14311,7 @@ rust_library(
         "unicode-script",
         "unicode-segment",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":aho-corasick-1_dev",
@@ -14362,6 +14413,7 @@ rust_library(
         "unicode-segment",
         "unicode-word-boundary",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":aho-corasick-1_dev",
@@ -14478,6 +14530,7 @@ rust_library(
         "unicode-script",
         "unicode-segment",
     ],
+    opt_level = 0,
     visibility = [],
 )
 
@@ -14586,6 +14639,7 @@ rust_library(
         "rustls",
         "rustls-no-provider",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":base64-0.23",
@@ -18358,6 +18412,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "1",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
 )
 
@@ -19266,6 +19321,7 @@ rust_library(
         "tls-ring",
         "transport",
     ],
+    opt_level = 0,
     proc_macros = [":async-trait-0.1_host"],
     visibility = [],
     deps = [
@@ -19396,6 +19452,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "11",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [
         ":prost-0.14",
@@ -19465,6 +19522,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "11",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [
         ":bytes-1",
@@ -19547,6 +19605,7 @@ rust_library(
         "default",
         "transport",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":prettyplease-0.2",
@@ -20056,6 +20115,7 @@ rust_library(
         "smallvec",
         "tracing-log",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":opentelemetry-0.33",
@@ -20215,6 +20275,7 @@ rust_library(
         "tracing-log",
         "tracing-serde",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [
         ":matchers-0.2_dev",
@@ -21230,6 +21291,7 @@ rust_library(
         "CARGO_PKG_VERSION_PATCH": "5",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    opt_level = 0,
     visibility = [],
     deps = [
         ":assert-json-diff-2_dev",
@@ -21439,6 +21501,7 @@ rust_library(
         "std",
         "time",
     ],
+    opt_level = 0,
     visibility = [],
     deps = [":time-0.3"],
 )

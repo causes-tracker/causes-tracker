@@ -46,6 +46,7 @@ pub(crate) async fn begin_txn(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sqlx::ConnectOptions;
 
     /// An empty migrator — gives us a bare database from `#[sqlx::test]` so we
     /// can exercise `Pool::connect` and `migrate` ourselves.
@@ -56,19 +57,9 @@ mod tests {
 
     #[sqlx::test(migrator = "crate::db::tests::EMPTY")]
     async fn connect_and_migrate(pool: sqlx::PgPool) {
-        let port: String = sqlx::query_scalar!("SELECT current_setting('port')::text AS port")
-            .fetch_one(&pool)
-            .await
-            .expect("failed to query port")
-            .expect("port was null");
-        let db: String = sqlx::query_scalar!("SELECT current_database()::text AS db")
-            .fetch_one(&pool)
-            .await
-            .expect("failed to query database name")
-            .expect("database was null");
-        let url = format!("postgresql://localhost:{port}/{db}");
+        let url = pool.connect_options().to_url_lossy();
 
-        let pool = Pool::connect(&url, crate::PoolState::default())
+        let pool = Pool::connect(url.as_str(), crate::PoolState::default())
             .await
             .expect("Pool::connect failed");
         migrate(&pool).await.expect("migrate failed");

@@ -12,7 +12,7 @@ The `sh_test` targets here only cover the scripts themselves under `bazel test /
 
 Runs the real Renovate image against a fixture repo of this repo's pins, as a build action.
 
-`GH_TOKEN` comes from `.buckconfig.local`'s `[renovate] gh_token` (gitignored), so it never lands in a `BUCK` file:
+The GitHub token comes from `.buckconfig.local`'s `[renovate] gh_token` (gitignored):
 
 ```sh
 printf '[renovate]\n  gh_token = %s\n' "$(gh auth token)" >> .buckconfig.local

@@ -115,10 +115,10 @@ fn extract_session(headers: &axum::http::HeaderMap) -> Option<String> {
     let cookie_header = headers.get(axum::http::header::COOKIE)?.to_str().ok()?;
     for pair in cookie_header.split(';') {
         let pair = pair.trim();
-        if let Some(value) = pair.strip_prefix("causes_session=") {
-            if !value.is_empty() {
-                return Some(value.to_string());
-            }
+        if let Some(value) = pair.strip_prefix("causes_session=")
+            && !value.is_empty()
+        {
+            return Some(value.to_string());
         }
     }
     None

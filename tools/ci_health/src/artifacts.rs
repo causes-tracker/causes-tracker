@@ -91,10 +91,10 @@ impl ArtifactClient {
             if wr.head_branch.as_deref() != Some(branch) {
                 continue;
             }
-            if let Some(cutoff) = since {
-                if a.created_at.map(|t| t < cutoff).unwrap_or(true) {
-                    continue;
-                }
+            if let Some(cutoff) = since
+                && a.created_at.map(|t| t < cutoff).unwrap_or(true)
+            {
+                continue;
             }
             match self.download_and_extract(a.id).await {
                 Ok(run) => runs.push(run),
